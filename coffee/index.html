@@ -471,7 +471,8 @@
       <button class="sec-btn" id="btnSkipVideo">昇天シーンへいくばい →</button>
     </div>
     <div style="margin-top:6px; font-size:10.5px; font-weight:800; color:#7a4b2a;">
-      ※スマホの消音モード（マナーモード）だと声が出んことがあるけん解除してね！
+      ※スマホの消音モードだと声が出んことがあるけん解除してね！
+      <a href="mariko_waa.mp4" target="_blank" rel="noopener" style="color:#a61433; text-decoration:underline; margin-left:6px;">元動画だけ開いて音確認</a>
     </div>
   </div>
 </div>
@@ -608,7 +609,25 @@
       this.tone(180, 0.45, "sawtooth", 0.06, 0.25, 70);
       this.tone(120, 0.65, "sawtooth", 0.05, 0.55, 48);
     },
+    suspend() {
+      try {
+        this.stopPour();
+        if (this.ctx && this.ctx.state === "running") {
+          return this.ctx.suspend().catch(() => {});
+        }
+      } catch (_) {}
+      return Promise.resolve();
+    },
+    resume() {
+      try {
+        if (this.ctx && this.ctx.state === "suspended") {
+          return this.ctx.resume().catch(() => {});
+        }
+      } catch (_) {}
+      return Promise.resolve();
+    },
     heaven() {
+      this.resume();
       [392.0, 493.9, 587.3, 784.0, 987.8, 1174.7].forEach((f, i) => {
         this.tone(f, 0.9, "sine", 0.065, i * 0.14);
       });
@@ -858,6 +877,8 @@
 
   function playWaaWithSound() {
     elUnmuteBtn.classList.add("hidden");
+    // Release Web Audio completely so mobile browsers never conflict with <video> audio!
+    AudioSys.suspend();
     try {
       if (!elWaaVideo.src) {
         elWaaVideo.src = waaBlobUrl || "mariko_waa.mp4";
@@ -872,7 +893,6 @@
         p.then(() => {
           elUnmuteBtn.classList.add("hidden");
         }).catch(() => {
-          // NEVER auto-mute or auto-skip! Keep button visible for 1-tap audio playback
           elUnmuteBtn.classList.remove("hidden");
         });
       }
