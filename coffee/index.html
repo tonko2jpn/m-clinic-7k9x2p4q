@@ -549,7 +549,8 @@
       毎回 <strong>器の大きさ</strong> が変わり、貯まる速さは <strong>最大5倍速</strong>！！<br />
       ・<strong>溢れたら</strong>：低速わぁわぁ再生 → まりこ昇天ばい…<br />
       ・<strong>少なすぎたら</strong>：まこと「濃すぎ…」→ 昇天ばい…<br />
-      ・<strong>10回連続成功</strong>でタロー待機！溢れても<strong>高速わぁわぁ中に5回連打</strong>で救済ばい！
+      ・<strong>10連続成功</strong>でタロー待機（高速わぁわぁ中に5回連打で救済！）<br />
+      ・<strong>15連続成功超え</strong>で幅が変わる<strong>変則カップ＆スピード急変</strong>突入ばい！
     </p>
     <button class="big-btn" id="btnStart" style="width:100%;">▶ コーヒーば淹れるばい！</button>
     <div id="preloadStatus" style="margin-top:9px; font-size:12px; font-weight:900; color:#6b3d20;">
@@ -640,25 +641,91 @@
 (() => {
   "use strict";
 
-  const TARO_NEED = 10; // 10 consecutive successes to put Taro on standby!
-  const QTE_NEED = 5;   // 5+ taps during 高速わぁわぁ to trigger Taro rescue!
+  const TARO_NEED = 10;    // 10 consecutive successes to put Taro on standby!
+  const QTE_NEED = 5;      // 5+ taps during 高速わぁわぁ to trigger Taro rescue!
+  const SHAPED_UNLOCK = 15; // After 15 consecutive successes (Cup 16+), variable-width vessels appear!
 
   const safeStorage = {
     get(k, d = "0") { try { const v = localStorage.getItem(k); return v !== null ? v : d; } catch (_) { return d; } },
     set(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} }
   };
 
+  // Smoothstep helper
+  function smoothstep(a, b, x) {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+
+  // Width factor relative to vessel.w at normalized height t (0=bottom, 1=rim)
+  function shapeWidthFactor(shape, t) {
+    const u = Math.max(0, Math.min(1, t));
+    switch (shape) {
+      case "flask": {
+        // Wide round belly at bottom, tight slender neck at top -> rockets up near the brim!
+        const neck = smoothstep(0.42, 0.72, u);
+        const belly = 0.88 + 0.34 * Math.sin(Math.min(1, u / 0.56) * Math.PI);
+        return belly * (1 - neck) + 0.36 * neck;
+      }
+      case "hourglass": {
+        // Wide bottom -> super tight waist at middle -> wide top!
+        return 0.38 + 0.72 * Math.pow(Math.abs(u - 0.5) * 2, 1.45);
+      }
+      case "goblet": {
+        // Narrow stem base -> bulbous wide upper bowl -> slightly tapered rim
+        if (u < 0.22) return 0.38 + 0.14 * (u / 0.22);
+        const bowl = smoothstep(0.20, 0.62, u);
+        const rimTaper = smoothstep(0.72, 1.0, u);
+        return (0.52 + 0.70 * bowl) - 0.28 * rimTaper;
+      }
+      case "gourd": {
+        // Double-bulb gourd: slow -> fast -> slow -> FAST near rim!
+        const w = 0.72 + 0.35 * Math.sin(u * Math.PI * 3.15 + 0.35);
+        return Math.max(0.36, Math.min(1.12, w));
+      }
+      case "cone": {
+        // Sharp narrow base -> steadily widens to wide cocktail rim (blazing start, slow finish)
+        return 0.32 + 0.92 * Math.pow(u, 0.9);
+      }
+      case "trumpet": {
+        // Medium base -> narrow waist at 0.62 -> flaring wide mouth at top!
+        const pinch = Math.exp(-Math.pow((u - 0.62) / 0.20, 2));
+        const flare = smoothstep(0.68, 1.0, u);
+        return 0.88 - 0.48 * pinch + 0.36 * flare;
+      }
+      default:
+        return 1.0;
+    }
+  }
+
+  function avgShapeFactor(shape) {
+    if (!shape || shape === "straight") return 1.0;
+    let sum = 0;
+    const N = 24;
+    for (let i = 0; i <= N; i++) sum += shapeWidthFactor(shape, i / N);
+    return sum / (N + 1);
+  }
+
   // Different vessel types — volume drives pour speed up to 5.0x!
   const BASE_VOLUME = 196 * 230;
   const BASE_RATE = 0.36;
   const VESSELS = [
-    { name: "ミニおちょこ",     emoji: "🍶", w: 96,  h: 98,  r: 18, handle: false },
-    { name: "デミタス",         emoji: "🫖", w: 112, h: 122, r: 22, handle: true  },
-    { name: "小さめ湯呑み",     emoji: "🍵", w: 132, h: 148, r: 20, handle: false },
-    { name: "ふつうのマグ",     emoji: "☕", w: 192, h: 230, r: 28, handle: true  },
-    { name: "ワイドボウル",     emoji: "🥣", w: 244, h: 136, r: 34, handle: false },
-    { name: "ジャンボジョッキ", emoji: "🍺", w: 202, h: 298, r: 24, handle: true  },
-    { name: "極細ショット",     emoji: "🥃", w: 86,  h: 112, r: 14, handle: false },
+    { name: "ミニおちょこ",     emoji: "🍶", w: 96,  h: 98,  r: 18, handle: false, shape: "straight" },
+    { name: "デミタス",         emoji: "🫖", w: 112, h: 122, r: 22, handle: true,  shape: "straight" },
+    { name: "小さめ湯呑み",     emoji: "🍵", w: 132, h: 148, r: 20, handle: false, shape: "straight" },
+    { name: "ふつうのマグ",     emoji: "☕", w: 192, h: 230, r: 28, handle: true,  shape: "straight" },
+    { name: "ワイドボウル",     emoji: "🥣", w: 244, h: 136, r: 34, handle: false, shape: "straight" },
+    { name: "ジャンボジョッキ", emoji: "🍺", w: 202, h: 298, r: 24, handle: true,  shape: "straight" },
+    { name: "極細ショット",     emoji: "🥃", w: 86,  h: 112, r: 14, handle: false, shape: "straight" },
+  ];
+
+  // Variable-width vessels unlocked after 15 consecutive successes!
+  const SHAPED_VESSELS = [
+    { name: "フラスコ",         emoji: "🧪", w: 196, h: 256, r: 24, handle: false, shape: "flask" },
+    { name: "くびれグラス",     emoji: "⏳", w: 188, h: 252, r: 22, handle: false, shape: "hourglass" },
+    { name: "ワイングラス",     emoji: "🍷", w: 196, h: 246, r: 22, handle: false, shape: "goblet" },
+    { name: "ひょうたん湯呑み", emoji: "🏺", w: 184, h: 262, r: 22, handle: false, shape: "gourd" },
+    { name: "逆三角カクテル",   emoji: "🍸", w: 202, h: 238, r: 18, handle: false, shape: "cone" },
+    { name: "ラッパ型グラス",   emoji: "🎺", w: 192, h: 248, r: 22, handle: false, shape: "trumpet" },
   ];
 
   // Web Audio Synthesizer (suspended completely during real MP4 video playback)
@@ -938,18 +1005,42 @@
 
   function pickVessel(num) {
     if (num === 1) return VESSELS[3];
+    // After 15 consecutive successes (Cup 16+), use variable-width vessels!
+    const isShapedMode = num > SHAPED_UNLOCK;
+    const pool = isShapedMode ? SHAPED_VESSELS : VESSELS;
     let idx;
     do {
-      idx = Math.floor(Math.random() * VESSELS.length);
-    } while (idx === state.lastVesselIdx && VESSELS.length > 1);
+      idx = Math.floor(Math.random() * pool.length);
+    } while (idx === state.lastVesselIdx && pool.length > 1);
     state.lastVesselIdx = idx;
-    const base = VESSELS[idx];
-    const jitter = 0.88 + Math.random() * 0.24;
+    const base = pool[idx];
+    const jitter = isShapedMode ? (0.90 + Math.random() * 0.20) : (0.88 + Math.random() * 0.24);
     return {
       ...base,
       w: Math.round(Math.max(76, Math.min(258, base.w * jitter))),
       h: Math.round(Math.max(88, Math.min(308, base.h * jitter))),
     };
+  }
+
+  function currentSpeedMultiplier(levelNorm) {
+    const v = state.vessel;
+    if (!v.shape || v.shape === "straight") return state.speedMult;
+    const wf = shapeWidthFactor(v.shape, levelNorm);
+    const avg = avgShapeFactor(v.shape);
+    // Physically narrower cross-section -> liquid rises much faster; wider belly -> rises slower!
+    const localMult = state.speedMult * Math.pow(avg / Math.max(0.28, wf), 1.45);
+    return Math.max(0.35, Math.min(5.8, localMult));
+  }
+
+  function updateSpeedChip(mult, isShaped) {
+    const m = Math.round(mult * 10) / 10;
+    if (isShaped) {
+      elCupSpeedChip.textContent = m >= 3.2 ? `🌀🔥 ${m.toFixed(1)}倍速!!` : `🌀 ${m.toFixed(1)}倍速(変則)`;
+      elCupSpeedChip.classList.toggle("hot", m >= 3.0);
+    } else {
+      elCupSpeedChip.textContent = m >= 3.5 ? `🔥 ${m.toFixed(1)}倍速!!` : `⚡ ${m.toFixed(1)}倍速`;
+      elCupSpeedChip.classList.toggle("hot", m >= 3.0);
+    }
   }
 
   function setupCup(num) {
@@ -961,14 +1052,16 @@
 
     const v = pickVessel(num);
     state.vessel = v;
+    const isShaped = v.shape && v.shape !== "straight";
 
-    const area = v.w * v.h;
-    const rawMult = (BASE_VOLUME / area) * (1 + Math.min(num - 1, 10) * 0.06);
+    const effW = v.w * avgShapeFactor(v.shape);
+    const area = effW * v.h;
+    const rawMult = (BASE_VOLUME / area) * (1 + Math.min(num - 1, 12) * 0.055);
     state.speedMult = Math.round(Math.max(0.7, Math.min(5.0, rawMult)) * 10) / 10;
     state.speed = BASE_RATE * state.speedMult;
 
-    const d = Math.min(num - 1, 12);
-    const speedFairBonus = state.speedMult >= 3.5 ? 0.07 : state.speedMult >= 2.2 ? 0.03 : 0;
+    const d = Math.min(num - 1, 14);
+    const speedFairBonus = (state.speedMult >= 3.5 || isShaped) ? 0.06 : state.speedMult >= 2.2 ? 0.03 : 0;
     const width = Math.max(0.12, 0.24 - d * 0.008 + speedFairBonus);
     const center = 0.68 + Math.random() * 0.17;
     state.zoneMax = Math.min(0.96, center + width / 2);
@@ -980,16 +1073,21 @@
 
     elCup.textContent = num;
     elScore.textContent = state.score.toLocaleString();
-    elCupNameChip.textContent = `${v.emoji} ${v.name}`;
-    elCupSpeedChip.textContent = state.speedMult >= 3.5 ? `🔥 ${state.speedMult.toFixed(1)}倍速!!` : `⚡ ${state.speedMult.toFixed(1)}倍速`;
-    elCupSpeedChip.classList.toggle("hot", state.speedMult >= 3.0);
+    elCupNameChip.textContent = isShaped ? `${v.emoji} 変則・${v.name}` : `${v.emoji} ${v.name}`;
+    updateSpeedChip(currentSpeedMultiplier(0), isShaped);
+
+    if (num === SHAPED_UNLOCK + 1) {
+      showBanner("🌀 15連続達成！変則カップ突入ばい！", "linear-gradient(180deg,#ff7043,#d41940)");
+    }
 
     elMarikoMsg.textContent =
+      isShaped ? `変則${v.name}ばい！細いトコで急に速くなるけん気をつけりぃ！` :
       state.speedMult >= 3.5 ? `ちっちゃか〜！${state.speedMult.toFixed(1)}倍速ばい！気をつけりぃ！` :
       state.speedMult >= 2.0 ? `${v.name}やけん速かばい〜！` :
       num === 1 ? "ちょうどよかトコで止めんね！" : `${v.name}で${num}杯目いくばい！`;
 
     elMakotoMsg.textContent =
+      isShaped ? "うぉっ、なんねこの変な形の器は！スピード変わるぞ〜！" :
       state.speedMult >= 4.0 ? "うぉっ、一瞬で溢れるぞこれ…！" :
       state.speedMult <= 0.9 ? "でかすぎやろ！焦らんでよかぞ〜" : "薄すぎても濃すぎてもいかんばい";
 
@@ -999,7 +1097,9 @@
     elActionBtn.textContent = "☕ 淹れ始めるばい！";
     elHint.textContent = state.specialReady
       ? "🐕 タロー待機中！溢れたら高速わぁわぁ中に5回連打で救済ばい！"
-      : `タップで注ぐばい！${TARO_NEED}回連続成功でタローが待機するばい！`;
+      : isShaped
+        ? "🌀 器の幅が細いトコは急加速、広いトコは減速するばい！"
+        : `タップで注ぐばい！${TARO_NEED}回連続成功でタローが待機するばい！`;
     state.mode = "READY";
     updateTaroUI();
   }
@@ -1131,9 +1231,10 @@
 
     const v = state.vessel;
     const my = 452 - v.h;
+    const rimW = v.w * shapeWidthFactor(v.shape, 1.0);
     for (let i = 0; i < 40; i++) {
       state.drops.push({
-        x: 210 + (Math.random() - 0.5) * v.w,
+        x: 210 + (Math.random() - 0.5) * rimW,
         y: my,
         vx: (Math.random() - 0.5) * 260,
         vy: -80 - Math.random() * 160,
@@ -1380,15 +1481,55 @@
     c.closePath();
   }
 
+  // Build exact vessel contour path (supports both straight mugs and curved variable-width vessels!)
+  function buildVesselPath(c, cx, my, mh, baseW, mr, shape) {
+    if (!shape || shape === "straight") {
+      roundRect(c, cx - baseW / 2, my, baseW, mh, mr);
+      return;
+    }
+    const N = 48;
+    const ptsRight = [];
+    const ptsLeft = [];
+    for (let i = 0; i <= N; i++) {
+      const t = 1 - i / N; // 1.0 (rim) down to 0.0 (bottom)
+      const y = my + (1 - t) * mh;
+      let hw = (baseW / 2) * shapeWidthFactor(shape, t);
+      // Gentle bottom rounding near base
+      if (t < 0.06) {
+        const k = t / 0.06;
+        hw *= (0.82 + 0.18 * Math.sqrt(k));
+      }
+      ptsRight.push([cx + hw, y]);
+      ptsLeft.push([cx - hw, y]);
+    }
+    c.beginPath();
+    c.moveTo(ptsRight[0][0], ptsRight[0][1]);
+    for (let i = 1; i <= N; i++) {
+      c.lineTo(ptsRight[i][0], ptsRight[i][1]);
+    }
+    // Smoothly connect across base
+    c.lineTo(ptsLeft[N][0], ptsLeft[N][1]);
+    for (let i = N - 1; i >= 0; i--) {
+      c.lineTo(ptsLeft[i][0], ptsLeft[i][1]);
+    }
+    c.closePath();
+  }
+
   function render() {
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
+    const cx = W / 2;
     const v = state.vessel;
     const mw = v.w, mh = v.h;
-    const mx = (W - mw) / 2;
+    const mx = cx - mw / 2;
     const my = 452 - mh;
     const mr = Math.min(v.r, mw / 2 - 4, mh / 2 - 4);
+    const isShaped = v.shape && v.shape !== "straight";
+    const topHW = (mw / 2) * shapeWidthFactor(v.shape, 1.0);
+    const botHW = (mw / 2) * shapeWidthFactor(v.shape, 0.0);
+    const maxW = mw * 1.35;
+    const maxX = cx - maxW / 2;
 
     // Table surface
     const tblGrad = ctx.createLinearGradient(0, 445, 0, H);
@@ -1401,10 +1542,10 @@
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Saucer
+    // Saucer sized nicely under base
     ctx.fillStyle = "#fff8ec";
     ctx.beginPath();
-    ctx.ellipse(W / 2, 458, Math.max(66, mw * 0.68), 20, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, 458, Math.max(68, Math.max(botHW, mw * 0.42) * 1.35), 20, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#d9c2a3";
     ctx.lineWidth = 3;
@@ -1415,7 +1556,7 @@
       const pw = Math.min(182, mw * 0.5 + state.spillAmount * 220);
       ctx.fillStyle = "rgba(62, 28, 10, 0.92)";
       ctx.beginPath();
-      ctx.ellipse(W / 2, 466, pw, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, 466, pw, 22, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1430,8 +1571,8 @@
     ctx.fillStyle = "#2b2b2b";
     ctx.fillRect(196, 62, 28, 14);
 
-    // Optional handle
-    if (v.handle) {
+    // Optional handle (straight mugs)
+    if (v.handle && !isShaped) {
       const hr = Math.max(24, Math.min(50, mh * 0.24));
       ctx.save();
       ctx.strokeStyle = "rgba(255, 250, 242, 0.92)";
@@ -1447,9 +1588,9 @@
       ctx.restore();
     }
 
-    // Vessel inner clip
+    // Vessel inner clip (exact curved contour!)
     ctx.save();
-    roundRect(ctx, mx, my, mw, mh, mr);
+    buildVesselPath(ctx, cx, my, mh, mw, mr, v.shape);
     ctx.fillStyle = "rgba(255, 252, 246, 0.34)";
     ctx.fill();
     ctx.clip();
@@ -1459,52 +1600,55 @@
     const ly = my + mh - liquidH;
 
     if (clampedLv > 0.002) {
+      const liveMult = currentSpeedMultiplier(clampedLv);
       const cofGrad = ctx.createLinearGradient(0, ly, 0, my + mh);
       cofGrad.addColorStop(0, "#703a16");
       cofGrad.addColorStop(0.18, "#4a2209");
       cofGrad.addColorStop(1, "#1e0b02");
       ctx.fillStyle = cofGrad;
-      ctx.fillRect(mx, ly, mw, liquidH + 4);
+      ctx.fillRect(maxX, ly, maxW, liquidH + 4);
 
       ctx.fillStyle = "#c98e4d";
       ctx.beginPath();
-      ctx.moveTo(mx, ly + 8);
-      for (let x = 0; x <= mw; x += 10) {
-        const wave = Math.sin(x * 0.07 + state.time * (state.mode === "POURING" ? 11 + state.speedMult * 2 : 3.5)) * (state.mode === "POURING" ? 4.2 : 1.3);
-        ctx.lineTo(mx + x, ly + wave);
+      ctx.moveTo(maxX, ly + 8);
+      for (let x = 0; x <= maxW; x += 10) {
+        const wave = Math.sin(x * 0.07 + state.time * (state.mode === "POURING" ? 11 + liveMult * 2.2 : 3.5)) * (state.mode === "POURING" ? 4.2 : 1.3);
+        ctx.lineTo(maxX + x, ly + wave);
       }
-      ctx.lineTo(mx + mw, ly + 12);
-      ctx.lineTo(mx, ly + 12);
+      ctx.lineTo(maxX + maxW, ly + 12);
+      ctx.lineTo(maxX, ly + 12);
       ctx.closePath();
       ctx.fill();
     }
 
-    // Target Gold Zone
+    // Target Gold Zone (clipped cleanly to curved walls!)
     const zyTop = my + mh - state.zoneMax * mh;
     const zyBot = my + mh - state.zoneMin * mh;
     ctx.fillStyle = "rgba(255, 208, 38, 0.28)";
-    ctx.fillRect(mx, zyTop, mw, zyBot - zyTop);
+    ctx.fillRect(maxX, zyTop, maxW, zyBot - zyTop);
 
     const pyTop = my + mh - state.perfMax * mh;
     const pyBot = my + mh - state.perfMin * mh;
     ctx.fillStyle = "rgba(255, 232, 92, 0.48)";
-    ctx.fillRect(mx, pyTop, mw, pyBot - pyTop);
+    ctx.fillRect(maxX, pyTop, maxW, pyBot - pyTop);
 
     ctx.setLineDash([6, 4]);
     ctx.strokeStyle = "#ffd93b";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(mx, zyTop); ctx.lineTo(mx + mw, zyTop);
-    ctx.moveTo(mx, zyBot); ctx.lineTo(mx + mw, zyBot);
+    ctx.moveTo(maxX, zyTop); ctx.lineTo(maxX + maxW, zyTop);
+    ctx.moveTo(maxX, zyBot); ctx.lineTo(maxX + maxW, zyBot);
     ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.restore();
 
-    // Target Zone Tag
+    // Target Zone Tag pointing cleanly to the vessel wall at target height
+    const zMidNorm = (state.zoneMin + state.zoneMax) / 2;
     const zMid = (zyTop + zyBot) / 2;
+    const wallLeftAtZone = cx - (mw / 2) * shapeWidthFactor(v.shape, zMidNorm);
     const tagW = 80;
-    const tagX = Math.max(8, mx - tagW - 14);
+    const tagX = Math.max(8, wallLeftAtZone - tagW - 14);
     ctx.save();
     roundRect(ctx, tagX, zMid - 17, tagW, 34, 12);
     ctx.fillStyle = "#f5b400";
@@ -1519,7 +1663,7 @@
     ctx.fillText("ここばい！", tagX + tagW / 2, zMid);
     ctx.beginPath();
     ctx.moveTo(tagX + tagW, zMid - 6);
-    ctx.lineTo(Math.min(mx, tagX + tagW + 12), zMid);
+    ctx.lineTo(Math.min(wallLeftAtZone, tagX + tagW + 12), zMid);
     ctx.lineTo(tagX + tagW, zMid + 6);
     ctx.closePath();
     ctx.fillStyle = "#f5b400";
@@ -1535,41 +1679,59 @@
       const sw = 10 + Math.sin(state.time * 24) * 2.2;
       const targetY = Math.min(my + mh, my + mh - clampedLv * mh + 6);
       ctx.fillStyle = streamGrad;
-      ctx.fillRect(210 - sw / 2, 74, sw, Math.max(0, targetY - 74));
+      ctx.fillRect(cx - sw / 2, 74, sw, Math.max(0, targetY - 74));
     }
 
-    // Overflow spilling rivulets
+    // Overflow spilling rivulets starting from actual rim edges
     if (state.spilling) {
       ctx.fillStyle = "#4d230a";
       const dripLen = Math.min(mh + 14, state.spillAmount * 420);
-      roundRect(ctx, mx - 5, my + 2, 14, dripLen, 7);
+      roundRect(ctx, cx - topHW - 5, my + 2, 14, dripLen, 7);
       ctx.fill();
-      roundRect(ctx, mx + mw - 9, my + 2, 16, dripLen * 0.92, 8);
+      roundRect(ctx, cx + topHW - 9, my + 2, 16, dripLen * 0.92, 8);
       ctx.fill();
     }
 
-    // Thick glass rim
-    roundRect(ctx, mx, my, mw, mh, mr);
+    // Thick outer glass rim
+    buildVesselPath(ctx, cx, my, mh, mw, mr, v.shape);
     ctx.lineWidth = 6.5;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
     ctx.stroke();
 
-    // Top oval opening rim
+    // Top oval opening rim matched to topHW
     ctx.fillStyle = "rgba(255,255,255,0.28)";
     ctx.beginPath();
-    ctx.ellipse(W / 2, my + 2, mw / 2, Math.max(7, Math.min(11, mw * 0.06)), 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, my + 2, topHW, Math.max(6, Math.min(11, topHW * 0.11)), 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.95)";
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    // Highlight reflection
-    const refG = ctx.createLinearGradient(mx + 10, 0, mx + 28, 0);
-    refG.addColorStop(0, "rgba(255,255,255,0.42)");
-    refG.addColorStop(1, "rgba(255,255,255,0)");
-    roundRect(ctx, mx + 10, my + 14, Math.min(18, mw * 0.12), Math.max(18, mh - 30), 8);
-    ctx.fillStyle = refG;
-    ctx.fill();
+    // Specular glass highlight (curved along left contour for shaped vessels!)
+    if (isShaped) {
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const t = 0.92 - (i / 24) * 0.80;
+        const y = my + (1 - t) * mh;
+        const hw = (mw / 2) * shapeWidthFactor(v.shape, t);
+        const hx = cx - hw * 0.72;
+        if (i === 0) ctx.moveTo(hx, y);
+        else ctx.lineTo(hx, y);
+      }
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      const refG = ctx.createLinearGradient(mx + 10, 0, mx + 28, 0);
+      refG.addColorStop(0, "rgba(255,255,255,0.42)");
+      refG.addColorStop(1, "rgba(255,255,255,0)");
+      roundRect(ctx, mx + 10, my + 14, Math.min(18, mw * 0.12), Math.max(18, mh - 30), 8);
+      ctx.fillStyle = refG;
+      ctx.fill();
+    }
 
     // Steam
     for (const s of state.steam) {
@@ -1597,9 +1759,16 @@
     state.lastTs = ts;
     state.time += dt;
 
+    const v = state.vessel;
+    const isShaped = v.shape && v.shape !== "straight";
+
     if (state.mode === "POURING") {
-      state.level += state.speed * dt;
-      AudioSys.updatePour(state.level, state.speedMult);
+      const liveMult = currentSpeedMultiplier(state.level);
+      state.level += BASE_RATE * liveMult * dt;
+      AudioSys.updatePour(state.level, liveMult);
+      if (isShaped) {
+        updateSpeedChip(liveMult, true);
+      }
       if (state.level >= 1.0) {
         state.level = 1.04;
         triggerOverflow();
@@ -1607,11 +1776,12 @@
     }
     if (state.spilling) state.spillAmount += dt;
 
-    const v = state.vessel;
     if (state.level > 0.08 && Math.random() < 0.25) {
-      const ly = 452 - Math.min(1, state.level) * v.h;
+      const lv = Math.min(1, state.level);
+      const ly = 452 - lv * v.h;
+      const curHW = Math.max(12, (v.w / 2) * shapeWidthFactor(v.shape, lv) - 8);
       state.steam.push({
-        x: (420 - v.w) / 2 + 12 + Math.random() * Math.max(16, v.w - 24),
+        x: 210 + (Math.random() - 0.5) * curHW * 1.6,
         y: ly - 4,
         vx: (Math.random() - 0.5) * 20,
         vy: -34 - Math.random() * 26,
