@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>まりこ珈琲 〜止めらんね！ばりちょうどよか一杯〜</title>
-<meta name="description" content="まりこさんが淹れるコーヒーをタイミングよく止める爆笑ゲーム！毎回器の大きさが変わって最大5倍速！溢れると実写「わぁ！」のあと昇天、濃すぎるとおじさん（まこと）が昇天するばい！" />
+<meta name="description" content="まりこさんが淹れるコーヒーをタイミングよく止める爆笑ゲーム！毎回器の大きさが変わって最大5倍速！10連続成功でタロー待機、高速わぁわぁ中に5回連打で救済ばい！" />
 <style>
   :root {
     --cream: #fffaf0;
@@ -14,6 +14,8 @@
     --gold: #f5b400;
     --beni: #e1264b;
     --beni-dark: #a61433;
+    --teal: #1c8f78;
+    --teal-dark: #0f5a4a;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -82,13 +84,13 @@
 
   /* Cup Spec & Speed Badge Bar */
   .cup-spec-bar {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
     flex-wrap: wrap; flex-shrink: 0; margin-top: 2px;
   }
   .spec-chip {
     background: rgba(255, 250, 240, 0.95);
     border: 2px solid #fff; border-radius: 999px;
-    padding: 3px 12px; font-size: 12px; font-weight: 900;
+    padding: 3px 11px; font-size: 11.5px; font-weight: 900;
     color: var(--roast);
     box-shadow: 0 4px 10px rgba(34, 16, 4, 0.2);
   }
@@ -102,7 +104,7 @@
     animation: pulseStop 0.45s ease-in-out infinite alternate;
   }
   .spec-chip.taro {
-    background: rgba(255, 250, 240, 0.94);
+    background: rgba(255, 250, 240, 0.95);
     color: #3b2010;
   }
   .spec-chip.taro.ready {
@@ -111,57 +113,24 @@
     animation: pulseStop 0.42s ease-in-out infinite alternate;
   }
 
-  /* Special Rescue Button */
-  .special-btn {
-    appearance: none;
-    border: 3px solid #fff;
-    border-radius: 999px;
-    padding: 8px 18px;
-    font-size: 14px;
-    font-weight: 900;
-    color: #fff;
-    background: linear-gradient(180deg, #32d6b4 0%, #16866e 100%);
-    box-shadow: 0 4px 0 #0f5a4a, 0 8px 18px rgba(15, 90, 74, 0.35);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    animation: pulseStop 0.42s ease-in-out infinite alternate;
-  }
-  .special-btn.hidden { display: none; }
-  .special-btn:active { transform: translateY(3px); }
-
   /* Heroic Taro Rush Cut-In */
   .taro-rush {
-    position: fixed;
-    inset: 0;
-    z-index: 28;
+    position: fixed; inset: 0; z-index: 35;
     pointer-events: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; overflow: hidden;
   }
-  .taro-rush.show {
-    animation: taroFlash 1.55s ease-out forwards;
-  }
+  .taro-rush.show { animation: taroFlash 1.55s ease-out forwards; }
   .taro-rush-band {
-    position: absolute;
-    left: -10%;
-    right: -10%;
-    height: 180px;
+    position: absolute; left: -10%; right: -10%; height: 180px;
     background: linear-gradient(90deg, rgba(22, 134, 110, 0) 0%, rgba(22, 134, 110, 0.94) 18%, rgba(255, 202, 58, 0.95) 82%, rgba(255, 202, 58, 0) 100%);
-    border-top: 5px solid #fff;
-    border-bottom: 5px solid #fff;
+    border-top: 5px solid #fff; border-bottom: 5px solid #fff;
     transform: skewY(-5deg);
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
   }
   .taro-rush-img {
-    position: relative;
-    z-index: 2;
-    width: min(76vw, 340px);
-    height: auto;
+    position: relative; z-index: 2;
+    width: min(76vw, 340px); height: auto;
     filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
     transform: translateX(-110%);
   }
@@ -169,24 +138,16 @@
     animation: taroDash 1.5s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
   }
   .taro-rush-text {
-    position: absolute;
-    top: calc(50% - 135px);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 3;
-    font-size: clamp(24px, 6vw, 38px);
-    font-weight: 900;
-    color: #fff;
+    position: absolute; top: calc(50% - 135px); left: 50%;
+    transform: translateX(-50%); z-index: 3;
+    font-size: clamp(24px, 6vw, 38px); font-weight: 900; color: #fff;
     white-space: nowrap;
-    text-shadow:
-      -3px -3px 0 #0f5a4a, 3px -3px 0 #0f5a4a,
-      -3px  3px 0 #0f5a4a, 3px  3px 0 #0f5a4a,
-      0 6px 16px rgba(0, 0, 0, 0.5);
+    text-shadow: -3px -3px 0 #0f5a4a, 3px -3px 0 #0f5a4a, -3px 3px 0 #0f5a4a, 3px 3px 0 #0f5a4a, 0 6px 16px rgba(0,0,0,0.5);
   }
   @keyframes taroFlash {
-    0% { opacity: 0; background: rgba(255,255,255,0); }
-    12% { opacity: 1; background: rgba(255, 250, 220, 0.26); }
-    78% { opacity: 1; background: rgba(255, 250, 220, 0.08); }
+    0%   { opacity: 0; background: rgba(255,255,255,0); }
+    12%  { opacity: 1; background: rgba(255, 250, 220, 0.26); }
+    78%  { opacity: 1; background: rgba(255, 250, 220, 0.08); }
     100% { opacity: 0; background: rgba(255,255,255,0); }
   }
   @keyframes taroDash {
@@ -257,7 +218,7 @@
     transform: translate(-50%, -50%) scale(0.6);
     opacity: 0; pointer-events: none; z-index: 6;
     padding: 10px 24px; border-radius: 999px;
-    font-size: clamp(22px, 5vw, 32px); font-weight: 900;
+    font-size: clamp(20px, 4.8vw, 30px); font-weight: 900;
     color: #fff; border: 4px solid #fff;
     box-shadow: 0 12px 26px rgba(0,0,0,0.34);
     white-space: nowrap;
@@ -283,7 +244,7 @@
     background: linear-gradient(180deg, #ff5677 0%, #e1264b 100%);
     box-shadow: 0 7px 0 var(--beni-dark), 0 14px 28px rgba(42, 12, 18, 0.36);
     cursor: pointer;
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
   }
   .big-btn.pour {
     background: linear-gradient(180deg, #8b552c 0%, #593115 100%);
@@ -317,9 +278,9 @@
     position: fixed; inset: 0; z-index: 30;
     display: flex; align-items: center; justify-content: center;
     padding: 14px;
-    background: rgba(28, 14, 6, 0.68);
+    background: rgba(28, 14, 6, 0.72);
     backdrop-filter: blur(6px);
-    transition: opacity 0.22s ease;
+    transition: opacity 0.2s ease;
   }
   .overlay.hidden { opacity: 0; pointer-events: none; }
 
@@ -334,56 +295,92 @@
 
   .title-photos {
     display: flex; justify-content: center; align-items: flex-end;
-    gap: 14px; margin: 6px 0 12px;
+    gap: 12px; margin: 6px 0 10px;
   }
   .t-photo-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .t-photo-box img {
-    width: 110px; height: 110px; border-radius: 22px;
+    width: 96px; height: 96px; border-radius: 20px;
     object-fit: cover; object-position: center 20%;
-    border: 4px solid #fff;
-    box-shadow: 0 10px 20px rgba(42, 20, 6, 0.26);
+    border: 3.5px solid #fff; background: #fff4e0;
+    box-shadow: 0 8px 18px rgba(42, 20, 6, 0.24);
   }
   .t-photo-box span {
     background: var(--roast); color: #fff;
-    font-size: 11px; font-weight: 900; padding: 2px 10px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 900; padding: 2px 9px; border-radius: 999px;
   }
   .t-photo-box.mariko span { background: var(--beni); }
+  .t-photo-box.taro span { background: var(--teal); }
 
   .modal-tag {
     display: inline-block; background: var(--beni); color: #fff;
     font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 999px;
     margin-bottom: 6px; letter-spacing: 0.08em;
   }
-  .modal-title { margin: 0; font-size: clamp(24px, 5.2vw, 32px); font-weight: 900; color: var(--roast); line-height: 1.1; }
-  .modal-desc { margin: 8px 0 14px; font-size: 12.5px; font-weight: 800; color: var(--roast-mid); line-height: 1.5; }
+  .modal-title { margin: 0; font-size: clamp(23px, 5vw, 31px); font-weight: 900; color: var(--roast); line-height: 1.1; }
+  .modal-desc { margin: 8px 0 14px; font-size: 12px; font-weight: 800; color: var(--roast-mid); line-height: 1.5; }
 
-  /* Real Video Cutscene Modal */
+  /* Real Video Cutscene Modal (Low-speed & High-speed QTE) */
   .video-box {
     position: relative; width: 100%; border-radius: 18px; overflow: hidden;
     border: 3px solid #fff; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
     background: #000; margin: 8px 0 10px;
   }
-  #waaVideo { width: 100%; max-height: 46vh; display: block; background: #000; }
+  .waa-video { width: 100%; max-height: 44vh; display: block; background: #000; }
   .waa-caption {
     position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
-    font-size: clamp(24px, 5.5vw, 34px); font-weight: 900; color: #fff;
+    font-size: clamp(22px, 5.2vw, 32px); font-weight: 900; color: #fff;
     text-shadow: -3px -3px 0 #a61433, 3px -3px 0 #a61433, -3px 3px 0 #a61433, 3px 3px 0 #a61433, 0 6px 14px rgba(0,0,0,0.65);
     pointer-events: none; white-space: nowrap;
   }
   .unmute-overlay-btn {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.46); border: none; cursor: pointer;
-    z-index: 3;
+    background: rgba(0,0,0,0.52); border: none; cursor: pointer; z-index: 4;
   }
   .unmute-overlay-btn.hidden { display: none; }
   .unmute-overlay-btn span {
     background: linear-gradient(180deg, #ff5677 0%, #e1264b 100%);
     color: #fff; border: 3px solid #fff; border-radius: 999px;
-    padding: 12px 22px; font-size: 16px; font-weight: 900;
+    padding: 12px 20px; font-size: 15px; font-weight: 900;
     box-shadow: 0 8px 20px rgba(0,0,0,0.45);
   }
   .video-btn-row {
     display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* High-Speed QTE Rapid Tap UI */
+  .qte-modal {
+    background: linear-gradient(180deg, #e7fbf6 0%, #fff4cc 100%);
+    border-color: #fff;
+  }
+  .qte-progress-track {
+    width: 100%; height: 18px; border-radius: 999px;
+    background: rgba(59, 32, 16, 0.16);
+    border: 2px solid #fff; overflow: hidden;
+    margin: 4px 0 8px;
+  }
+  .qte-progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #ffca3a 0%, #32d6b4 100%);
+    transition: width 0.08s ease-out;
+  }
+  .qte-tap-btn {
+    appearance: none; width: 100%;
+    border: 4px solid #fff; border-radius: 22px;
+    padding: 16px 14px;
+    font-size: clamp(20px, 5vw, 26px); font-weight: 900; color: #fff;
+    background: linear-gradient(180deg, #32d6b4 0%, #16866e 100%);
+    box-shadow: 0 7px 0 #0f5a4a, 0 12px 24px rgba(15, 90, 74, 0.42);
+    cursor: pointer; touch-action: manipulation;
+    transition: transform 0.04s ease;
+  }
+  .qte-tap-btn:active, .qte-tap-btn.pressed {
+    transform: translateY(4px) scale(0.97);
+    box-shadow: 0 3px 0 #0f5a4a;
+  }
+  .qte-tap-btn.done {
+    background: linear-gradient(180deg, #ffca3a 0%, #e08e00 100%);
+    box-shadow: 0 6px 0 #995f00;
+    color: #3b2010;
   }
 
   /* Makoto "濃すぎ…" falling cutscene */
@@ -455,7 +452,7 @@
     .app { padding: 6px 8px 10px; }
     .cast-photo { width: 42px; height: 42px; }
     .cast-msg { font-size: 10px; }
-    .t-photo-box img { width: 92px; height: 92px; }
+    .t-photo-box img { width: 82px; height: 82px; }
   }
 </style>
 </head>
@@ -466,7 +463,7 @@
 <!-- Heroic Taro Special Rescue Cut-In -->
 <div class="taro-rush" id="taroRush">
   <div class="taro-rush-band"></div>
-  <div class="taro-rush-text">必殺技！タロー救出ばい！！</div>
+  <div class="taro-rush-text">必殺技成功！タロー神救出ばい！！</div>
   <img class="taro-rush-img" src="taro.webp" alt="ボーダーコリー タロー" />
 </div>
 
@@ -498,7 +495,7 @@
   <div class="cup-spec-bar">
     <span class="spec-chip" id="cupNameChip">☕ ふつうのマグ</span>
     <span class="spec-chip speed" id="cupSpeedChip">⚡ 1.0倍速</span>
-    <span class="spec-chip taro" id="taroGaugeChip">🐕 タロー 0/3</span>
+    <span class="spec-chip taro" id="taroGaugeChip">🐕 タロー 0/10</span>
   </div>
 
   <section class="cast-strip">
@@ -537,44 +534,67 @@
     <div class="title-photos">
       <div class="t-photo-box mariko">
         <img src="mariko_photo.webp" alt="まりこ" />
-        <span>まりこ（淹れる人）</span>
+        <span>まりこ</span>
       </div>
       <div class="t-photo-box">
         <img src="makoto_normal.webp" alt="まこと" />
-        <span>まこと（飲む人）</span>
+        <span>まこと</span>
+      </div>
+      <div class="t-photo-box taro">
+        <img src="taro.webp" alt="タロー" style="object-fit:contain;" />
+        <span>タロー(救済)</span>
       </div>
     </div>
     <p class="modal-desc">
-      毎回 <strong>器の大きさ</strong> が変わって、貯まる速さは <strong>最大5倍速</strong>！！<br />
-      ・<strong>溢れたら</strong>：まりこさんが実写＆実音声で「わぁ！」→昇天ばい…<br />
-      ・<strong>少なすぎたら</strong>：まことさんが「濃すぎ…」と倒れて昇天ばい…
+      毎回 <strong>器の大きさ</strong> が変わり、貯まる速さは <strong>最大5倍速</strong>！！<br />
+      ・<strong>溢れたら</strong>：低速わぁわぁ再生 → まりこ昇天ばい…<br />
+      ・<strong>少なすぎたら</strong>：まこと「濃すぎ…」→ 昇天ばい…<br />
+      ・<strong>10回連続成功</strong>でタロー待機！溢れても<strong>高速わぁわぁ中に5回連打</strong>で救済ばい！
     </p>
     <button class="big-btn" id="btnStart" style="width:100%;">▶ コーヒーば淹れるばい！</button>
-    <div id="preloadStatus" style="margin-top:10px; font-size:12px; font-weight:900; color:#6b3d20;">
-      ⏳ 実写「わぁ！」動画を準備中… 0%
+    <div id="preloadStatus" style="margin-top:9px; font-size:12px; font-weight:900; color:#6b3d20;">
+      ⏳ 低速＆高速わぁわぁ動画を準備中… 0%
     </div>
   </div>
 </div>
 
-<!-- Overflow Real Video Overlay ("わぁ！") -->
-<div class="overlay hidden" id="videoOverlay">
+<!-- Normal Overflow Real Video Overlay (低速わぁわぁ) -->
+<div class="overlay hidden" id="slowOverlay">
   <div class="modal">
     <span class="modal-tag">あふれたばいーー！！</span>
-    <h2 class="modal-title" style="font-size:25px;">まりこ、大パニック！</h2>
+    <h2 class="modal-title" style="font-size:24px;">まりこ、大パニック！</h2>
     <div class="video-box">
-      <video id="waaVideo" playsinline webkit-playsinline controls preload="auto"></video>
+      <video id="waaSlowVideo" class="waa-video" playsinline webkit-playsinline controls preload="auto"></video>
       <div class="waa-caption">「わぁーーー！！」</div>
-      <button class="unmute-overlay-btn hidden" id="btnUnmutePlay">
-        <span>🔊 タップして音声付きで「わぁ！」を再生するばい！</span>
+      <button class="unmute-overlay-btn hidden" id="btnUnmuteSlow">
+        <span>🔊 タップして音声付きで再生するばい！</span>
       </button>
     </div>
     <div class="video-btn-row">
-      <button class="sec-btn accent" id="btnReplayVideo">↻ もっかい再生</button>
-      <button class="sec-btn" id="btnSkipVideo">昇天シーンへいくばい →</button>
+      <button class="sec-btn accent" id="btnReplaySlow">↻ もっかい再生</button>
+      <button class="sec-btn" id="btnSkipSlow">昇天シーンへいくばい →</button>
     </div>
-    <div style="margin-top:6px; font-size:10.5px; font-weight:800; color:#7a4b2a;">
-      ※スマホの消音モードだと声が出んことがあるけん解除してね！
-      <a href="mariko_waa.mp4" target="_blank" rel="noopener" style="color:#a61433; text-decoration:underline; margin-left:6px;">元動画だけ開いて音確認</a>
+  </div>
+</div>
+
+<!-- Taro Rescue QTE Overlay (高速わぁわぁ + 5-tap challenge!) -->
+<div class="overlay hidden" id="fastOverlay">
+  <div class="modal qte-modal">
+    <span class="modal-tag" style="background:var(--teal);">🐕 タロー救済チャンスばい！！</span>
+    <h2 class="modal-title" id="qteTitle" style="font-size:23px;">高速わぁわぁ中に5回連打！！</h2>
+    <div class="video-box">
+      <video id="waaFastVideo" class="waa-video" playsinline webkit-playsinline preload="auto"></video>
+      <div class="waa-caption" id="fastCaption">「わわわわわぁぁ！！」</div>
+      <button class="unmute-overlay-btn hidden" id="btnUnmuteFast">
+        <span>🔊 タップして高速わぁわぁ開始＋連打！</span>
+      </button>
+    </div>
+    <div class="qte-progress-track">
+      <div class="qte-progress-fill" id="qteFill"></div>
+    </div>
+    <button class="qte-tap-btn" id="btnQteTap">🔥 連打でタローば呼べ！！ (0 / 5)</button>
+    <div style="margin-top:6px; font-size:11px; font-weight:800; color:#155c4c;" id="qteSub">
+      再生が終わるまでに5回以上タップできたらタローが戻してくれるばい！
     </div>
   </div>
 </div>
@@ -620,25 +640,28 @@
 (() => {
   "use strict";
 
+  const TARO_NEED = 10; // 10 consecutive successes to put Taro on standby!
+  const QTE_NEED = 5;   // 5+ taps during 高速わぁわぁ to trigger Taro rescue!
+
   const safeStorage = {
     get(k, d = "0") { try { const v = localStorage.getItem(k); return v !== null ? v : d; } catch (_) { return d; } },
     set(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} }
   };
 
   // Different vessel types — volume drives pour speed up to 5.0x!
-  const BASE_VOLUME = 196 * 230; // ~45,080 px^2 (= 1.0x reference)
-  const BASE_RATE = 0.36;        // fill-per-second at 1.0x (about 2.8s to brim)
+  const BASE_VOLUME = 196 * 230;
+  const BASE_RATE = 0.36;
   const VESSELS = [
-    { name: "ミニおちょこ",   emoji: "🍶", w: 96,  h: 98,  r: 18, handle: false, mult: 1.0 },   // tiny -> ~4.8x - 5.0x!
-    { name: "デミタス",       emoji: "🫖", w: 112, h: 122, r: 22, handle: true,  mult: 1.0 },   // small -> ~3.3x
-    { name: "小さめ湯呑み",   emoji: "🍵", w: 132, h: 148, r: 20, handle: false, mult: 1.0 },   // ~2.3x
-    { name: "ふつうのマグ",   emoji: "☕", w: 192, h: 230, r: 28, handle: true,  mult: 1.0 },   // ~1.0x
-    { name: "ワイドボウル",   emoji: "🥣", w: 244, h: 136, r: 34, handle: false, mult: 1.0 },   // ~1.35x
-    { name: "ジャンボジョッキ", emoji: "🍺", w: 202, h: 298, r: 24, handle: true,  mult: 1.0 }, // ~0.75x - 1.0x
-    { name: "極細ショット",   emoji: "🥃", w: 86,  h: 112, r: 14, handle: false, mult: 1.0 },   // super fast -> 5.0x!
+    { name: "ミニおちょこ",     emoji: "🍶", w: 96,  h: 98,  r: 18, handle: false },
+    { name: "デミタス",         emoji: "🫖", w: 112, h: 122, r: 22, handle: true  },
+    { name: "小さめ湯呑み",     emoji: "🍵", w: 132, h: 148, r: 20, handle: false },
+    { name: "ふつうのマグ",     emoji: "☕", w: 192, h: 230, r: 28, handle: true  },
+    { name: "ワイドボウル",     emoji: "🥣", w: 244, h: 136, r: 34, handle: false },
+    { name: "ジャンボジョッキ", emoji: "🍺", w: 202, h: 298, r: 24, handle: true  },
+    { name: "極細ショット",     emoji: "🥃", w: 86,  h: 112, r: 14, handle: false },
   ];
 
-  // Web Audio Synthesizer
+  // Web Audio Synthesizer (suspended completely during real MP4 video playback)
   const AudioSys = {
     ctx: null, pourOsc: null, pourGain: null,
     ensure() {
@@ -687,6 +710,19 @@
         this.pourOsc = null; this.pourGain = null;
       }
     },
+    suspend() {
+      try {
+        this.stopPour();
+        if (this.ctx && this.ctx.state === "running") return this.ctx.suspend().catch(() => {});
+      } catch (_) {}
+      return Promise.resolve();
+    },
+    resume() {
+      try {
+        if (this.ctx && this.ctx.state === "suspended") return this.ctx.resume().catch(() => {});
+      } catch (_) {}
+      return Promise.resolve();
+    },
     tone(f, dur, type = "triangle", vol = 0.09, delay = 0, slide = null) {
       if (!this.ctx) return;
       try {
@@ -703,30 +739,15 @@
       } catch (_) {}
     },
     good(perfect) {
+      this.resume();
       const notes = perfect ? [523.3, 659.3, 784, 1046.5] : [440, 554.4, 659.3];
       notes.forEach((f, i) => this.tone(f, 0.18, "triangle", 0.11, i * 0.08));
     },
     koisugi() {
+      this.resume();
       this.tone(240, 0.35, "sawtooth", 0.06, 0, 120);
       this.tone(180, 0.45, "sawtooth", 0.06, 0.25, 70);
       this.tone(120, 0.65, "sawtooth", 0.05, 0.55, 48);
-    },
-    suspend() {
-      try {
-        this.stopPour();
-        if (this.ctx && this.ctx.state === "running") {
-          return this.ctx.suspend().catch(() => {});
-        }
-      } catch (_) {}
-      return Promise.resolve();
-    },
-    resume() {
-      try {
-        if (this.ctx && this.ctx.state === "suspended") {
-          return this.ctx.resume().catch(() => {});
-        }
-      } catch (_) {}
-      return Promise.resolve();
     },
     heaven() {
       this.resume();
@@ -734,14 +755,11 @@
         this.tone(f, 0.9, "sine", 0.065, i * 0.14);
       });
     },
-    taroBurst() {
-      // Rapid-fire energetic combo sound (placeholder until user supplies YouTube/Drive voice clip!)
+    taroFanfare() {
       this.resume();
-      for (let i = 0; i < 12; i++) {
-        const f = 520 + (i % 4) * 140 + i * 28;
-        this.tone(f, 0.075, "triangle", 0.095, i * 0.065, f * 1.18);
-      }
-      this.tone(1046.5, 0.35, "sine", 0.12, 0.82, 1318.5);
+      [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => {
+        this.tone(f, 0.22, "triangle", 0.12, i * 0.07);
+      });
     }
   };
 
@@ -763,11 +781,21 @@
   const elActionBtn = document.getElementById("actionBtn");
   const elHint = document.getElementById("hintLine");
   const elBanner = document.getElementById("resultBanner");
+  const elPreloadStatus = document.getElementById("preloadStatus");
 
   const elTitleOv = document.getElementById("titleOverlay");
-  const elVideoOv = document.getElementById("videoOverlay");
-  const elWaaVideo = document.getElementById("waaVideo");
-  const elUnmuteBtn = document.getElementById("btnUnmutePlay");
+  const elSlowOv = document.getElementById("slowOverlay");
+  const elSlowVideo = document.getElementById("waaSlowVideo");
+  const elUnmuteSlow = document.getElementById("btnUnmuteSlow");
+
+  const elFastOv = document.getElementById("fastOverlay");
+  const elFastVideo = document.getElementById("waaFastVideo");
+  const elUnmuteFast = document.getElementById("btnUnmuteFast");
+  const elQteTitle = document.getElementById("qteTitle");
+  const elQteFill = document.getElementById("qteFill");
+  const elBtnQteTap = document.getElementById("btnQteTap");
+  const elQteSub = document.getElementById("qteSub");
+
   const elKoisugiOv = document.getElementById("koisugiOverlay");
   const elKoisugiImg = document.getElementById("makotoKoisugiImg");
   const elAscendOv = document.getElementById("ascendOverlay");
@@ -779,10 +807,12 @@
   const elResScore = document.getElementById("resScore");
 
   const state = {
-    mode: "TITLE",
+    mode: "TITLE", // TITLE, READY, POURING, RESULT_OK, CUTSCENE_SLOW, CUTSCENE_FAST, CUTSCENE_KOISUGI, GAMEOVER
     cup: 1,
     streak: 0,
     specialReady: false,
+    qteTaps: 0,
+    qteResolved: false,
     lastVesselIdx: -1,
     vessel: VESSELS[3],
     speedMult: 1.0,
@@ -803,20 +833,110 @@
     cutsceneTimer: null,
   };
 
+  elBest.textContent = state.best.toLocaleString();
+
+  // ==========================================================
+  // PRELOAD BOTH REAL VIDEOS (低速わぁわぁ & 高速わぁわぁ) INTO BLOBS
+  // ==========================================================
+  const mediaCache = {
+    slowUrl: null,
+    fastUrl: null,
+    slowLoaded: 0,
+    fastLoaded: 0,
+    totalBytes: 1478292 + 2000880,
+  };
+
+  function updatePreloadLabel() {
+    if (!elPreloadStatus) return;
+    if (mediaCache.slowUrl && mediaCache.fastUrl) {
+      elPreloadStatus.style.color = "#1c8f78";
+      elPreloadStatus.textContent = "✅ 低速＆高速わぁわぁ 準備OKばい！";
+      return;
+    }
+    const pct = Math.min(99, Math.round(((mediaCache.slowLoaded + mediaCache.fastLoaded) / mediaCache.totalBytes) * 100));
+    elPreloadStatus.textContent = `⏳ 低速＆高速わぁわぁ動画を準備中… ${pct}%`;
+  }
+
+  async function fetchVideoBlob(url, key, videoEl) {
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      let blob;
+      if (resp.body && resp.body.getReader) {
+        const reader = resp.body.getReader();
+        const chunks = [];
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          mediaCache[key + "Loaded"] += value.length;
+          updatePreloadLabel();
+        }
+        blob = new Blob(chunks, { type: "video/mp4" });
+      } else {
+        blob = await resp.blob();
+        mediaCache[key + "Loaded"] = blob.size;
+      }
+      const objUrl = URL.createObjectURL(blob);
+      mediaCache[key + "Url"] = objUrl;
+      videoEl.src = objUrl;
+      videoEl.preload = "auto";
+      videoEl.muted = false;
+      videoEl.defaultMuted = false;
+      videoEl.volume = 1.0;
+      videoEl.load();
+      updatePreloadLabel();
+    } catch (_) {
+      videoEl.src = url;
+      videoEl.load();
+      mediaCache[key + "Url"] = url;
+      updatePreloadLabel();
+    }
+  }
+
+  // Kick off both preloads immediately on page load
+  fetchVideoBlob("waa_slow.mp4", "slow", elSlowVideo);
+  fetchVideoBlob("waa_fast.mp4", "fast", elFastVideo);
+
+  // Unlock a <video> element inside a direct user tap so iOS/Android allow unmuted play() later!
+  function unlockVideoWithGesture(videoEl) {
+    if (!videoEl || videoEl.dataset.unlocked === "1" || !videoEl.src) return;
+    try {
+      videoEl.muted = false;
+      videoEl.defaultMuted = false;
+      videoEl.volume = 0.0;
+      const p = videoEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          videoEl.pause();
+          videoEl.currentTime = 0;
+          videoEl.volume = 1.0;
+          videoEl.dataset.unlocked = "1";
+        }).catch(() => {
+          videoEl.volume = 1.0;
+        });
+      }
+    } catch (_) {
+      videoEl.volume = 1.0;
+    }
+  }
+
+  function unlockBothVideos() {
+    unlockVideoWithGesture(elSlowVideo);
+    unlockVideoWithGesture(elFastVideo);
+  }
+
   function updateTaroUI() {
     if (state.specialReady) {
       elTaroChip.textContent = "🐕 タロー待機中！";
       elTaroChip.classList.add("ready");
     } else {
-      elTaroChip.textContent = `🐕 タロー ${Math.min(state.streak, 3)}/3`;
+      elTaroChip.textContent = `🐕 タロー ${Math.min(state.streak, TARO_NEED)}/${TARO_NEED}`;
       elTaroChip.classList.remove("ready");
     }
   }
 
-  elBest.textContent = state.best.toLocaleString();
-
   function pickVessel(num) {
-    // First cup: classic mug so player learns gently, or small cup from cup 2 onward!
     if (num === 1) return VESSELS[3];
     let idx;
     do {
@@ -824,7 +944,6 @@
     } while (idx === state.lastVesselIdx && VESSELS.length > 1);
     state.lastVesselIdx = idx;
     const base = VESSELS[idx];
-    // Slight random size variation each round!
     const jitter = 0.88 + Math.random() * 0.24;
     return {
       ...base,
@@ -843,13 +962,11 @@
     const v = pickVessel(num);
     state.vessel = v;
 
-    // Speed scales inversely with cup area (capped at 5.0x!) + gentle progression bonus
     const area = v.w * v.h;
     const rawMult = (BASE_VOLUME / area) * (1 + Math.min(num - 1, 10) * 0.06);
     state.speedMult = Math.round(Math.max(0.7, Math.min(5.0, rawMult)) * 10) / 10;
     state.speed = BASE_RATE * state.speedMult;
 
-    // Target zone narrows slightly on later cups (wider on super-fast tiny cups so it stays fair & fun!)
     const d = Math.min(num - 1, 12);
     const speedFairBonus = state.speedMult >= 3.5 ? 0.07 : state.speedMult >= 2.2 ? 0.03 : 0;
     const width = Math.max(0.12, 0.24 - d * 0.008 + speedFairBonus);
@@ -881,8 +998,8 @@
     elActionBtn.className = "big-btn pour";
     elActionBtn.textContent = "☕ 淹れ始めるばい！";
     elHint.textContent = state.specialReady
-      ? "🐕 タロー待機中！溢れても1回だけ自動で助けてくれるばい！"
-      : "タップすると注ぎ始めるばい！もう1回タップでストップ！";
+      ? "🐕 タロー待機中！溢れたら高速わぁわぁ中に5回連打で救済ばい！"
+      : `タップで注ぐばい！${TARO_NEED}回連続成功でタローが待機するばい！`;
     state.mode = "READY";
     updateTaroUI();
   }
@@ -897,6 +1014,7 @@
 
   function startPouring() {
     if (state.mode !== "READY") return;
+    unlockBothVideos();
     state.mode = "POURING";
     AudioSys.startPour();
     elMarikoImg.classList.add("bounce");
@@ -905,45 +1023,8 @@
     elActionBtn.className = "big-btn stop";
     elActionBtn.textContent = "🛑 ここで止めるばい！";
     elHint.textContent = state.specialReady
-      ? "🐕 タローが待機しとるけん、溢れても安心ばい！"
+      ? "🐕 タロー待機中！溢れても5回連打で戻せるけんね！"
       : "金のゾーンに入ったらタイミングよくタップ！！";
-    updateTaroUI();
-  }
-
-  function activateTaroSpecial() {
-    AudioSys.stopPour();
-    AudioSys.taroBurst();
-    elMarikoImg.classList.remove("bounce");
-    state.specialReady = false;
-    state.streak = 0;
-
-    // Trigger heroic Taro rush cut-in!
-    elTaroRush.classList.remove("show");
-    void elTaroRush.offsetWidth;
-    elTaroRush.classList.add("show");
-
-    // Rewind coffee smoothly to the exact middle of the golden zone!
-    state.spilling = false;
-    state.spillAmount = 0;
-    state.drops = [];
-    state.level = (state.perfMin + state.perfMax) / 2;
-
-    const pts = 400 + state.cup * 40;
-    state.score += pts;
-    if (state.score > state.best) {
-      state.best = state.score;
-      safeStorage.set("mariko_coffee_best", state.best);
-      elBest.textContent = state.best.toLocaleString();
-    }
-    elScore.textContent = state.score.toLocaleString();
-
-    showBanner(`🐕 タロー神救済！ +${pts}`, "linear-gradient(180deg,#32d6b4,#16866e)");
-    elMarikoMsg.textContent = "タロー！！助かったばい〜！！";
-    elMakotoMsg.textContent = "さすがウチのタローやな！神やけん！";
-    state.mode = "RESULT_OK";
-    elActionBtn.className = "big-btn next";
-    elActionBtn.textContent = `▶ ${state.cup + 1}杯目いくばい！`;
-    elHint.textContent = "あと3回連続成功でまたタローが待機するばい！";
     updateTaroUI();
   }
 
@@ -971,12 +1052,16 @@
     const speedBonus = Math.round(state.speedMult * 60);
     const pts = (isPerfect ? 300 : 150) + state.cup * 25 + speedBonus;
     state.score += pts;
+
+    let justCharged = false;
     if (!state.specialReady) {
-      state.streak = Math.min(3, state.streak + 1);
-      if (state.streak >= 3) {
+      state.streak = Math.min(TARO_NEED, state.streak + 1);
+      if (state.streak >= TARO_NEED) {
         state.specialReady = true;
+        justCharged = true;
       }
     }
+
     if (state.score > state.best) {
       state.best = state.score;
       safeStorage.set("mariko_coffee_best", state.best);
@@ -985,10 +1070,12 @@
     elScore.textContent = state.score.toLocaleString();
     AudioSys.good(isPerfect);
     showBanner(
-      state.specialReady ? `🐕 タロー待機OK！ +${pts}` : isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`,
-      isPerfect ? "linear-gradient(180deg,#ffbf00,#d48200)" : "linear-gradient(180deg,#35b99d,#1f7f6a)"
+      justCharged ? `🐕 タロー待機OK！ +${pts}` : isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`,
+      justCharged ? "linear-gradient(180deg,#32d6b4,#16866e)" : isPerfect ? "linear-gradient(180deg,#ffbf00,#d48200)" : "linear-gradient(180deg,#35b99d,#1f7f6a)"
     );
-    elMarikoMsg.textContent = state.specialReady ? "3連続成功！次は溢れてもタローが助けるばい！" : isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
+    elMarikoMsg.textContent = justCharged
+      ? `${TARO_NEED}連続成功！タロー待機ばい！`
+      : isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
     elMakotoMsg.textContent = isPerfect ? "これぞ極上！おかわり頼むばい！" : "うんうん、ちょうどよか味やね〜";
     state.mode = "RESULT_OK";
     elActionBtn.className = "big-btn next";
@@ -1004,94 +1091,43 @@
     }
   }
 
-  const elPreloadStatus = document.getElementById("preloadStatus");
-  let waaBlobUrl = null;
-  let waaReady = false;
-
-  async function preloadWaaVideo() {
-    try {
-      const resp = await fetch("mariko_waa.mp4");
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const total = Number(resp.headers.get("content-length")) || 7754867;
-      if (resp.body && resp.body.getReader) {
-        const reader = resp.body.getReader();
-        const chunks = [];
-        let loaded = 0;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          chunks.push(value);
-          loaded += value.length;
-          const pct = Math.min(99, Math.round((loaded / total) * 100));
-          if (elPreloadStatus) elPreloadStatus.textContent = `⏳ 実写「わぁ！」動画を準備中… ${pct}%`;
-        }
-        const blob = new Blob(chunks, { type: "video/mp4" });
-        waaBlobUrl = URL.createObjectURL(blob);
-      } else {
-        const blob = await resp.blob();
-        waaBlobUrl = URL.createObjectURL(blob);
-      }
-      elWaaVideo.src = waaBlobUrl;
-      elWaaVideo.preload = "auto";
-      elWaaVideo.muted = false;
-      elWaaVideo.defaultMuted = false;
-      elWaaVideo.volume = 1.0;
-      elWaaVideo.load();
-      waaReady = true;
-      if (elPreloadStatus) {
-        elPreloadStatus.style.color = "#1f7f6a";
-        elPreloadStatus.textContent = "✅ 実写＆音声 準備OKばい！";
-      }
-    } catch (_) {
-      // Fallback to direct URL
-      elWaaVideo.src = "mariko_waa.mp4";
-      elWaaVideo.load();
-      if (elPreloadStatus) {
-        elPreloadStatus.textContent = "準備OK（通信環境によって読み込み待ちが出ることがあります）";
-      }
-    }
-  }
-  preloadWaaVideo();
-
-  function playWaaWithSound() {
-    elUnmuteBtn.classList.add("hidden");
-    // Release Web Audio completely so mobile browsers never conflict with <video> audio!
+  function playRealVideo(videoEl, unmuteBtn, fallbackUrl) {
+    unmuteBtn.classList.add("hidden");
+    // Suspend Web Audio completely so MP4 audio plays cleanly without conflict
     AudioSys.suspend();
     try {
-      if (!elWaaVideo.src) {
-        elWaaVideo.src = waaBlobUrl || "mariko_waa.mp4";
-      }
-      elWaaVideo.pause();
-      elWaaVideo.currentTime = 0;
-      elWaaVideo.muted = false;
-      elWaaVideo.defaultMuted = false;
-      elWaaVideo.volume = 1.0;
-      const p = elWaaVideo.play();
+      if (!videoEl.src) videoEl.src = fallbackUrl;
+      videoEl.pause();
+      videoEl.currentTime = 0;
+      videoEl.muted = false;
+      videoEl.defaultMuted = false;
+      videoEl.volume = 1.0;
+      const p = videoEl.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
-          elUnmuteBtn.classList.add("hidden");
+          unmuteBtn.classList.add("hidden");
         }).catch(() => {
-          elUnmuteBtn.classList.remove("hidden");
+          unmuteBtn.classList.remove("hidden");
         });
       }
     } catch (_) {
-      elUnmuteBtn.classList.remove("hidden");
+      unmuteBtn.classList.remove("hidden");
     }
   }
 
+  // ==========================================================
+  // OVERFLOW ROUTING:
+  //   - Taro standby (10 streak) -> 高速わぁわぁ + 5-tap QTE!
+  //   - Not standby             -> 低速わぁわぁ -> Mariko Ascend!
+  // ==========================================================
   function triggerOverflow() {
-    if (state.specialReady) {
-      activateTaroSpecial();
-      return;
-    }
-    state.mode = "CUTSCENE";
+    clearCutsceneTimer();
     state.spilling = true;
-    AudioSys.stopPour();
+    AudioSys.suspend();
+    elMarikoImg.classList.remove("bounce");
     elStage.classList.remove("shake");
     void elStage.offsetWidth;
     elStage.classList.add("shake");
-    elMarikoMsg.textContent = "わぁぁぁぁ！！溢れたばい！！";
-    elMakotoMsg.textContent = "おいおい、びちゃびちゃやぞ〜！";
 
     const v = state.vessel;
     const my = 452 - v.h;
@@ -1106,32 +1142,140 @@
       });
     }
 
-    // Open video immediately with NO auto-skip timeout!
-    clearCutsceneTimer();
-    elVideoOv.classList.remove("hidden");
-    playWaaWithSound();
+    if (state.specialReady) {
+      // High-speed waa-waa + 5-tap QTE rescue!
+      state.mode = "CUTSCENE_FAST";
+      state.qteTaps = 0;
+      state.qteResolved = false;
+      elMarikoMsg.textContent = "わわわわ！タローば呼ばんね！！";
+      elMakotoMsg.textContent = "今ばい！5回連打せんね！！";
+      updateQteUI();
+      elFastOv.classList.remove("hidden");
+      playRealVideo(elFastVideo, elUnmuteFast, mediaCache.fastUrl || "waa_fast.mp4");
+    } else {
+      // Low-speed waa-waa -> Mariko Ascend!
+      state.mode = "CUTSCENE_SLOW";
+      elMarikoMsg.textContent = "わぁぁぁぁ！！溢れたばい！！";
+      elMakotoMsg.textContent = "おいおい、びちゃびちゃやぞ〜！";
+      elSlowOv.classList.remove("hidden");
+      playRealVideo(elSlowVideo, elUnmuteSlow, mediaCache.slowUrl || "waa_slow.mp4");
+    }
   }
 
-  // Advance to Mariko ascending screen ONLY after video finishes playing
-  elWaaVideo.addEventListener("ended", () => {
-    clearCutsceneTimer();
-    if (state.mode === "CUTSCENE") {
-      setTimeout(() => showAscend("overflow"), 260);
+  function updateQteUI() {
+    const pct = Math.min(100, Math.round((state.qteTaps / QTE_NEED) * 100));
+    elQteFill.style.width = `${pct}%`;
+    if (state.qteTaps >= QTE_NEED) {
+      elQteTitle.textContent = "🎉 5回達成！タロー出動確定ばい！！";
+      elBtnQteTap.textContent = `🐕 タロー召喚OK！！ (${state.qteTaps}回連打！)`;
+      elBtnQteTap.classList.add("done");
+      elQteSub.textContent = "ばり速か〜！このままタローが戻してくれるばい！";
+    } else {
+      elQteTitle.textContent = "高速わぁわぁ中に5回連打！！";
+      elBtnQteTap.textContent = `🔥 連打でタローば呼べ！！ (${state.qteTaps} / ${QTE_NEED})`;
+      elBtnQteTap.classList.remove("done");
+      elQteSub.textContent = `あと ${QTE_NEED - state.qteTaps} 回タップで必殺技成功ばい！！`;
+    }
+  }
+
+  function registerQteTap() {
+    if (state.mode !== "CUTSCENE_FAST" || state.qteResolved) return;
+    // If browser paused video awaiting gesture, start it immediately on this tap!
+    if (elFastVideo.paused && !elFastVideo.ended) {
+      playRealVideo(elFastVideo, elUnmuteFast, mediaCache.fastUrl || "waa_fast.mp4");
+    }
+    state.qteTaps++;
+    updateQteUI();
+    elBtnQteTap.classList.add("pressed");
+    setTimeout(() => elBtnQteTap.classList.remove("pressed"), 55);
+  }
+
+  function completeTaroRescue() {
+    if (state.qteResolved) return;
+    state.qteResolved = true;
+    try { elFastVideo.pause(); } catch (_) {}
+    elFastOv.classList.add("hidden");
+
+    state.specialReady = false;
+    state.streak = 0;
+
+    // Heroic Taro rush cut-in + fanfare!
+    AudioSys.taroFanfare();
+    elTaroRush.classList.remove("show");
+    void elTaroRush.offsetWidth;
+    elTaroRush.classList.add("show");
+
+    // Rewind spilled coffee smoothly right into the golden sweet spot!
+    state.spilling = false;
+    state.spillAmount = 0;
+    state.drops = [];
+    state.level = (state.perfMin + state.perfMax) / 2;
+
+    const pts = 500 + state.cup * 40;
+    state.score += pts;
+    if (state.score > state.best) {
+      state.best = state.score;
+      safeStorage.set("mariko_coffee_best", state.best);
+      elBest.textContent = state.best.toLocaleString();
+    }
+    elScore.textContent = state.score.toLocaleString();
+
+    showBanner(`🐕 タロー神救済！ +${pts}`, "linear-gradient(180deg,#32d6b4,#16866e)");
+    elMarikoMsg.textContent = "タロー！！戻してくれて助かったばい〜！！";
+    elMakotoMsg.textContent = "さすがウチのタローやな！神やけん！";
+    state.mode = "RESULT_OK";
+    elActionBtn.className = "big-btn next";
+    elActionBtn.textContent = `▶ ${state.cup + 1}杯目いくばい！`;
+    elHint.textContent = `あと${TARO_NEED}回連続成功でまたタローが待機するばい！`;
+    updateTaroUI();
+  }
+
+  // Video ended handlers
+  elSlowVideo.addEventListener("ended", () => {
+    if (state.mode === "CUTSCENE_SLOW") {
+      setTimeout(() => showAscend("overflow"), 240);
     }
   });
 
-  document.getElementById("btnUnmutePlay").addEventListener("click", () => {
-    clearCutsceneTimer();
-    playWaaWithSound();
+  elFastVideo.addEventListener("ended", () => {
+    if (state.mode !== "CUTSCENE_FAST" || state.qteResolved) return;
+    if (state.qteTaps >= QTE_NEED) {
+      completeTaroRescue();
+    } else {
+      // Failed to tap 5 times in time!
+      state.qteResolved = true;
+      state.specialReady = false;
+      state.streak = 0;
+      elFastOv.classList.add("hidden");
+      showAscend("qte_fail");
+    }
   });
 
-  document.getElementById("btnReplayVideo").addEventListener("click", () => {
-    clearCutsceneTimer();
-    playWaaWithSound();
+  // Slow video controls
+  elUnmuteSlow.addEventListener("click", () => {
+    playRealVideo(elSlowVideo, elUnmuteSlow, mediaCache.slowUrl || "waa_slow.mp4");
+  });
+  document.getElementById("btnReplaySlow").addEventListener("click", () => {
+    playRealVideo(elSlowVideo, elUnmuteSlow, mediaCache.slowUrl || "waa_slow.mp4");
+  });
+  document.getElementById("btnSkipSlow").addEventListener("click", () => showAscend("overflow"));
+
+  // Fast QTE controls (use pointerdown for zero-latency rapid tapping!)
+  elUnmuteFast.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    registerQteTap();
+  });
+  elBtnQteTap.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    registerQteTap();
+  });
+  elFastVideo.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    registerQteTap();
   });
 
   function triggerKoisugi() {
-    state.mode = "CUTSCENE";
+    state.mode = "CUTSCENE_KOISUGI";
     AudioSys.stopPour();
     AudioSys.koisugi();
     elMakotoImg.src = "makoto_koisugi.webp";
@@ -1150,8 +1294,10 @@
 
   function showAscend(reason) {
     clearCutsceneTimer();
-    try { elWaaVideo.pause(); } catch (_) {}
-    elVideoOv.classList.add("hidden");
+    try { elSlowVideo.pause(); } catch (_) {}
+    try { elFastVideo.pause(); } catch (_) {}
+    elSlowOv.classList.add("hidden");
+    elFastOv.classList.add("hidden");
     elKoisugiOv.classList.add("hidden");
     state.mode = "GAMEOVER";
     AudioSys.heaven();
@@ -1162,6 +1308,12 @@
       elAscendTitle.textContent = "まりこ、昇天ばい…";
       elAscendImg.src = "mariko_ascend.webp";
       elAscendDesc.textContent = "コーヒーば溢れさせてしもうて、笑顔で天に召されたばい…";
+    } else if (reason === "qte_fail") {
+      elAscendTag.textContent = `タロー召喚失敗… (${state.qteTaps}/${QTE_NEED}回)`;
+      elAscendTag.style.background = "#e1264b";
+      elAscendTitle.textContent = "間に合わんかったばい…";
+      elAscendImg.src = "mariko_ascend.webp";
+      elAscendDesc.textContent = `高速わぁわぁ中にあと${QTE_NEED - state.qteTaps}回足りんくて、まりこ昇天ばい…`;
     } else {
       elAscendTag.textContent = "濃すぎゲームオーバー";
       elAscendTag.style.background = "#5a3418";
@@ -1181,20 +1333,13 @@
     else if (state.mode === "RESULT_OK") setupCup(state.cup + 1);
   }
 
-  // Unlock audio & ensure video element is ready on Start click
   document.getElementById("btnStart").addEventListener("click", () => {
     AudioSys.ensure();
-    try {
-      elWaaVideo.muted = false;
-      elWaaVideo.defaultMuted = false;
-      elWaaVideo.volume = 1.0;
-      if (!waaReady && !elWaaVideo.src) {
-        elWaaVideo.src = "mariko_waa.mp4";
-      }
-      elWaaVideo.load();
-    } catch (_) {}
+    unlockBothVideos();
     elTitleOv.classList.add("hidden");
     state.score = 0;
+    state.streak = 0;
+    state.specialReady = false;
     setupCup(1);
   });
 
@@ -1207,13 +1352,14 @@
     if (e.code === "Space" || e.code === "Enter") {
       e.preventDefault();
       if (state.mode === "TITLE") document.getElementById("btnStart").click();
+      else if (state.mode === "CUTSCENE_FAST") registerQteTap();
       else handlePrimaryAction();
     }
   });
 
-  document.getElementById("btnSkipVideo").addEventListener("click", () => showAscend("overflow"));
   document.getElementById("btnSkipKoisugi").addEventListener("click", () => showAscend("koisugi"));
   document.getElementById("btnRetry").addEventListener("click", () => {
+    unlockBothVideos();
     elAscendOv.classList.add("hidden");
     state.score = 0;
     state.streak = 0;
@@ -1222,7 +1368,7 @@
   });
 
   // ==========================================================
-  // CANVAS RENDERING (Dynamic Vessel Size & Pour Speed!)
+  // CANVAS RENDERING
   // ==========================================================
   function roundRect(c, x, y, w, h, r) {
     c.beginPath();
@@ -1239,8 +1385,7 @@
     ctx.clearRect(0, 0, W, H);
 
     const v = state.vessel;
-    const mw = v.w;
-    const mh = v.h;
+    const mw = v.w, mh = v.h;
     const mx = (W - mw) / 2;
     const my = 452 - mh;
     const mr = Math.min(v.r, mw / 2 - 4, mh / 2 - 4);
@@ -1256,7 +1401,7 @@
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Saucer coaster sized to vessel width
+    // Saucer
     ctx.fillStyle = "#fff8ec";
     ctx.beginPath();
     ctx.ellipse(W / 2, 458, Math.max(66, mw * 0.68), 20, 0, 0, Math.PI * 2);
@@ -1274,7 +1419,7 @@
       ctx.fill();
     }
 
-    // Coffee spout at top
+    // Coffee spout
     const nozzleGrad = ctx.createLinearGradient(184, 24, 236, 24);
     nozzleGrad.addColorStop(0, "#5c5c5c");
     nozzleGrad.addColorStop(0.35, "#f0f0f0");
@@ -1285,7 +1430,7 @@
     ctx.fillStyle = "#2b2b2b";
     ctx.fillRect(196, 62, 28, 14);
 
-    // Optional Mug handle
+    // Optional handle
     if (v.handle) {
       const hr = Math.max(24, Math.min(50, mh * 0.24));
       ctx.save();
@@ -1309,7 +1454,6 @@
     ctx.fill();
     ctx.clip();
 
-    // Coffee liquid fill
     const clampedLv = Math.min(1.0, state.level);
     const liquidH = clampedLv * mh;
     const ly = my + mh - liquidH;
@@ -1341,7 +1485,6 @@
     ctx.fillStyle = "rgba(255, 208, 38, 0.28)";
     ctx.fillRect(mx, zyTop, mw, zyBot - zyTop);
 
-    // Perfect band
     const pyTop = my + mh - state.perfMax * mh;
     const pyBot = my + mh - state.perfMin * mh;
     ctx.fillStyle = "rgba(255, 232, 92, 0.48)";
@@ -1358,7 +1501,7 @@
 
     ctx.restore();
 
-    // Target Zone Label Tag positioned neatly left of the vessel
+    // Target Zone Tag
     const zMid = (zyTop + zyBot) / 2;
     const tagW = 80;
     const tagX = Math.max(8, mx - tagW - 14);
@@ -1374,7 +1517,6 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("ここばい！", tagX + tagW / 2, zMid);
-    // Arrow connecting tag to cup
     ctx.beginPath();
     ctx.moveTo(tagX + tagW, zMid - 6);
     ctx.lineTo(Math.min(mx, tagX + tagW + 12), zMid);
