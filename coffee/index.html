@@ -101,6 +101,100 @@
     color: #fff;
     animation: pulseStop 0.45s ease-in-out infinite alternate;
   }
+  .spec-chip.taro {
+    background: rgba(255, 250, 240, 0.94);
+    color: #3b2010;
+  }
+  .spec-chip.taro.ready {
+    background: linear-gradient(180deg, #43d3b2 0%, #1c8f78 100%);
+    color: #fff;
+    animation: pulseStop 0.42s ease-in-out infinite alternate;
+  }
+
+  /* Special Rescue Button */
+  .special-btn {
+    appearance: none;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(180deg, #32d6b4 0%, #16866e 100%);
+    box-shadow: 0 4px 0 #0f5a4a, 0 8px 18px rgba(15, 90, 74, 0.35);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    animation: pulseStop 0.42s ease-in-out infinite alternate;
+  }
+  .special-btn.hidden { display: none; }
+  .special-btn:active { transform: translateY(3px); }
+
+  /* Heroic Taro Rush Cut-In */
+  .taro-rush {
+    position: fixed;
+    inset: 0;
+    z-index: 28;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    overflow: hidden;
+  }
+  .taro-rush.show {
+    animation: taroFlash 1.55s ease-out forwards;
+  }
+  .taro-rush-band {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    height: 180px;
+    background: linear-gradient(90deg, rgba(22, 134, 110, 0) 0%, rgba(22, 134, 110, 0.94) 18%, rgba(255, 202, 58, 0.95) 82%, rgba(255, 202, 58, 0) 100%);
+    border-top: 5px solid #fff;
+    border-bottom: 5px solid #fff;
+    transform: skewY(-5deg);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+  }
+  .taro-rush-img {
+    position: relative;
+    z-index: 2;
+    width: min(76vw, 340px);
+    height: auto;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+    transform: translateX(-110%);
+  }
+  .taro-rush.show .taro-rush-img {
+    animation: taroDash 1.5s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+  }
+  .taro-rush-text {
+    position: absolute;
+    top: calc(50% - 135px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    font-size: clamp(24px, 6vw, 38px);
+    font-weight: 900;
+    color: #fff;
+    white-space: nowrap;
+    text-shadow:
+      -3px -3px 0 #0f5a4a, 3px -3px 0 #0f5a4a,
+      -3px  3px 0 #0f5a4a, 3px  3px 0 #0f5a4a,
+      0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+  @keyframes taroFlash {
+    0% { opacity: 0; background: rgba(255,255,255,0); }
+    12% { opacity: 1; background: rgba(255, 250, 220, 0.26); }
+    78% { opacity: 1; background: rgba(255, 250, 220, 0.08); }
+    100% { opacity: 0; background: rgba(255,255,255,0); }
+  }
+  @keyframes taroDash {
+    0%   { transform: translateX(-115%) rotate(-8deg) scale(0.9); }
+    28%  { transform: translateX(-4%) rotate(2deg) scale(1.08); }
+    68%  { transform: translateX(6%) rotate(-2deg) scale(1.04); }
+    100% { transform: translateX(125%) rotate(10deg) scale(0.95); }
+  }
 
   /* Cast Strip */
   .cast-strip {
@@ -369,6 +463,13 @@
 
 <div class="backdrop"></div>
 
+<!-- Heroic Taro Special Rescue Cut-In -->
+<div class="taro-rush" id="taroRush">
+  <div class="taro-rush-band"></div>
+  <div class="taro-rush-text">必殺技！タロー救出ばい！！</div>
+  <img class="taro-rush-img" src="taro.webp" alt="ボーダーコリー タロー" />
+</div>
+
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -397,6 +498,7 @@
   <div class="cup-spec-bar">
     <span class="spec-chip" id="cupNameChip">☕ ふつうのマグ</span>
     <span class="spec-chip speed" id="cupSpeedChip">⚡ 1.0倍速</span>
+    <span class="spec-chip taro" id="taroGaugeChip">🐕 タロー 0/3</span>
   </div>
 
   <section class="cast-strip">
@@ -422,6 +524,7 @@
   </main>
 
   <footer class="action-area">
+    <button class="special-btn hidden" id="btnSpecial">🐕 必殺技！タロー召喚ばい！ (T)</button>
     <button class="big-btn pour" id="actionBtn">☕ 淹れ始めるばい！</button>
     <div class="hint-line" id="hintLine">カップかボタンをタップ（PCは Space キー）で操作できるばい！</div>
   </footer>
@@ -631,6 +734,15 @@
       [392.0, 493.9, 587.3, 784.0, 987.8, 1174.7].forEach((f, i) => {
         this.tone(f, 0.9, "sine", 0.065, i * 0.14);
       });
+    },
+    taroBurst() {
+      // Rapid-fire energetic combo sound (placeholder until user supplies YouTube/Drive voice clip!)
+      this.resume();
+      for (let i = 0; i < 12; i++) {
+        const f = 520 + (i % 4) * 140 + i * 28;
+        this.tone(f, 0.075, "triangle", 0.095, i * 0.065, f * 1.18);
+      }
+      this.tone(1046.5, 0.35, "sine", 0.12, 0.82, 1318.5);
     }
   };
 
@@ -643,6 +755,9 @@
   const elBest = document.getElementById("bestVal");
   const elCupNameChip = document.getElementById("cupNameChip");
   const elCupSpeedChip = document.getElementById("cupSpeedChip");
+  const elTaroChip = document.getElementById("taroGaugeChip");
+  const elBtnSpecial = document.getElementById("btnSpecial");
+  const elTaroRush = document.getElementById("taroRush");
   const elMarikoMsg = document.getElementById("marikoMsg");
   const elMakotoMsg = document.getElementById("makotoMsg");
   const elMarikoImg = document.getElementById("marikoStripImg");
@@ -668,6 +783,8 @@
   const state = {
     mode: "TITLE",
     cup: 1,
+    streak: 0,
+    specialReady: false,
     lastVesselIdx: -1,
     vessel: VESSELS[3],
     speedMult: 1.0,
@@ -687,6 +804,19 @@
     lastTs: 0,
     cutsceneTimer: null,
   };
+
+  function updateTaroUI() {
+    if (state.specialReady) {
+      elTaroChip.textContent = "🐕 タロー OKばい！";
+      elTaroChip.classList.add("ready");
+      const canUse = state.mode === "POURING" || state.mode === "READY";
+      elBtnSpecial.classList.toggle("hidden", !canUse);
+    } else {
+      elTaroChip.textContent = `🐕 タロー ${Math.min(state.streak, 3)}/3`;
+      elTaroChip.classList.remove("ready");
+      elBtnSpecial.classList.add("hidden");
+    }
+  }
 
   elBest.textContent = state.best.toLocaleString();
 
@@ -755,8 +885,11 @@
     elMakotoImg.src = "makoto_normal.webp";
     elActionBtn.className = "big-btn pour";
     elActionBtn.textContent = "☕ 淹れ始めるばい！";
-    elHint.textContent = "タップすると注ぎ始めるばい！もう1回タップでストップ！";
+    elHint.textContent = state.specialReady
+      ? "必殺技OKばい！溢れそうになったら「タロー召喚(T)」ば押さんね！"
+      : "タップすると注ぎ始めるばい！もう1回タップでストップ！";
     state.mode = "READY";
+    updateTaroUI();
   }
 
   function showBanner(text, bg) {
@@ -776,7 +909,50 @@
     elMakotoMsg.textContent = "おっ、いい感じやないの…";
     elActionBtn.className = "big-btn stop";
     elActionBtn.textContent = "🛑 ここで止めるばい！";
-    elHint.textContent = "金のゾーンに入ったらタイミングよくタップ！！";
+    elHint.textContent = state.specialReady
+      ? "ピンチの時は 🐕 タロー召喚(T) で溢れを戻せるばい！"
+      : "金のゾーンに入ったらタイミングよくタップ！！";
+    updateTaroUI();
+  }
+
+  function activateTaroSpecial() {
+    if (!state.specialReady) return;
+    if (state.mode !== "POURING" && state.mode !== "READY") return;
+
+    AudioSys.stopPour();
+    AudioSys.taroBurst();
+    elMarikoImg.classList.remove("bounce");
+    state.specialReady = false;
+    state.streak = 0;
+
+    // Trigger heroic Taro rush cut-in!
+    elTaroRush.classList.remove("show");
+    void elTaroRush.offsetWidth;
+    elTaroRush.classList.add("show");
+
+    // Rewind coffee smoothly to the exact middle of the golden zone!
+    state.spilling = false;
+    state.spillAmount = 0;
+    state.drops = [];
+    state.level = (state.perfMin + state.perfMax) / 2;
+
+    const pts = 400 + state.cup * 40;
+    state.score += pts;
+    if (state.score > state.best) {
+      state.best = state.score;
+      safeStorage.set("mariko_coffee_best", state.best);
+      elBest.textContent = state.best.toLocaleString();
+    }
+    elScore.textContent = state.score.toLocaleString();
+
+    showBanner(`🐕 タロー神救済！ +${pts}`, "linear-gradient(180deg,#32d6b4,#16866e)");
+    elMarikoMsg.textContent = "タロー！！助かったばい〜！！";
+    elMakotoMsg.textContent = "さすがウチのタローやな！神やけん！";
+    state.mode = "RESULT_OK";
+    elActionBtn.className = "big-btn next";
+    elActionBtn.textContent = `▶ ${state.cup + 1}杯目いくばい！`;
+    elHint.textContent = "あと3回連続成功でまたタロー召喚できるばい！";
+    updateTaroUI();
   }
 
   function stopPouring() {
@@ -803,6 +979,12 @@
     const speedBonus = Math.round(state.speedMult * 60);
     const pts = (isPerfect ? 300 : 150) + state.cup * 25 + speedBonus;
     state.score += pts;
+    if (!state.specialReady) {
+      state.streak = Math.min(3, state.streak + 1);
+      if (state.streak >= 3) {
+        state.specialReady = true;
+      }
+    }
     if (state.score > state.best) {
       state.best = state.score;
       safeStorage.set("mariko_coffee_best", state.best);
@@ -810,13 +992,17 @@
     }
     elScore.textContent = state.score.toLocaleString();
     AudioSys.good(isPerfect);
-    showBanner(isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`, isPerfect ? "linear-gradient(180deg,#ffbf00,#d48200)" : "linear-gradient(180deg,#35b99d,#1f7f6a)");
-    elMarikoMsg.textContent = isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
+    showBanner(
+      state.specialReady ? `🐕 タロー必殺技OK！ +${pts}` : isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`,
+      isPerfect ? "linear-gradient(180deg,#ffbf00,#d48200)" : "linear-gradient(180deg,#35b99d,#1f7f6a)"
+    );
+    elMarikoMsg.textContent = state.specialReady ? "3連続成功ばい！タロー召喚OKやけん！" : isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
     elMakotoMsg.textContent = isPerfect ? "これぞ極上！おかわり頼むばい！" : "うんうん、ちょうどよか味やね〜";
     state.mode = "RESULT_OK";
     elActionBtn.className = "big-btn next";
     elActionBtn.textContent = `▶ ${state.cup + 1}杯目いくばい！`;
     elHint.textContent = "つぎは器のサイズとスピードが変わるばい！";
+    updateTaroUI();
   }
 
   function clearCutsceneTimer() {
@@ -1017,11 +1203,21 @@
   });
 
   elActionBtn.addEventListener("click", handlePrimaryAction);
+  elBtnSpecial.addEventListener("click", (e) => {
+    e.stopPropagation();
+    AudioSys.ensure();
+    activateTaroSpecial();
+  });
   canvas.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     handlePrimaryAction();
   });
   window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyT") {
+      e.preventDefault();
+      activateTaroSpecial();
+      return;
+    }
     if (e.code === "Space" || e.code === "Enter") {
       e.preventDefault();
       if (state.mode === "TITLE") document.getElementById("btnStart").click();
@@ -1034,6 +1230,8 @@
   document.getElementById("btnRetry").addEventListener("click", () => {
     elAscendOv.classList.add("hidden");
     state.score = 0;
+    state.streak = 0;
+    state.specialReady = false;
     setupCup(1);
   });
 
