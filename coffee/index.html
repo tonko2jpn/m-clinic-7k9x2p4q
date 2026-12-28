@@ -448,6 +448,9 @@
       ・<strong>少なすぎたら</strong>：まことさんが「濃すぎ…」と倒れて昇天ばい…
     </p>
     <button class="big-btn" id="btnStart" style="width:100%;">▶ コーヒーば淹れるばい！</button>
+    <div id="preloadStatus" style="margin-top:10px; font-size:12px; font-weight:900; color:#6b3d20;">
+      ⏳ 実写「わぁ！」動画を準備中… 0%
+    </div>
   </div>
 </div>
 
@@ -457,15 +460,18 @@
     <span class="modal-tag">あふれたばいーー！！</span>
     <h2 class="modal-title" style="font-size:25px;">まりこ、大パニック！</h2>
     <div class="video-box">
-      <video id="waaVideo" src="mariko_waa.mp4" playsinline webkit-playsinline controls preload="auto"></video>
+      <video id="waaVideo" playsinline webkit-playsinline controls preload="auto"></video>
       <div class="waa-caption">「わぁーーー！！」</div>
       <button class="unmute-overlay-btn hidden" id="btnUnmutePlay">
-        <span>🔊 タップして音声付きで「わぁ！」を見るばい！</span>
+        <span>🔊 タップして音声付きで「わぁ！」を再生するばい！</span>
       </button>
     </div>
     <div class="video-btn-row">
-      <button class="sec-btn accent" id="btnReplayVideo">↻ 音声付きでもっかい再生</button>
+      <button class="sec-btn accent" id="btnReplayVideo">↻ もっかい再生</button>
       <button class="sec-btn" id="btnSkipVideo">昇天シーンへいくばい →</button>
+    </div>
+    <div style="margin-top:6px; font-size:10.5px; font-weight:800; color:#7a4b2a;">
+      ※スマホの消音モード（マナーモード）だと声が出んことがあるけん解除してね！
     </div>
   </div>
 </div>
@@ -801,9 +807,61 @@
     }
   }
 
+  const elPreloadStatus = document.getElementById("preloadStatus");
+  let waaBlobUrl = null;
+  let waaReady = false;
+
+  async function preloadWaaVideo() {
+    try {
+      const resp = await fetch("mariko_waa.mp4");
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const total = Number(resp.headers.get("content-length")) || 7754867;
+      if (resp.body && resp.body.getReader) {
+        const reader = resp.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.length;
+          const pct = Math.min(99, Math.round((loaded / total) * 100));
+          if (elPreloadStatus) elPreloadStatus.textContent = `⏳ 実写「わぁ！」動画を準備中… ${pct}%`;
+        }
+        const blob = new Blob(chunks, { type: "video/mp4" });
+        waaBlobUrl = URL.createObjectURL(blob);
+      } else {
+        const blob = await resp.blob();
+        waaBlobUrl = URL.createObjectURL(blob);
+      }
+      elWaaVideo.src = waaBlobUrl;
+      elWaaVideo.preload = "auto";
+      elWaaVideo.muted = false;
+      elWaaVideo.defaultMuted = false;
+      elWaaVideo.volume = 1.0;
+      elWaaVideo.load();
+      waaReady = true;
+      if (elPreloadStatus) {
+        elPreloadStatus.style.color = "#1f7f6a";
+        elPreloadStatus.textContent = "✅ 実写＆音声 準備OKばい！";
+      }
+    } catch (_) {
+      // Fallback to direct URL
+      elWaaVideo.src = "mariko_waa.mp4";
+      elWaaVideo.load();
+      if (elPreloadStatus) {
+        elPreloadStatus.textContent = "準備OK（通信環境によって読み込み待ちが出ることがあります）";
+      }
+    }
+  }
+  preloadWaaVideo();
+
   function playWaaWithSound() {
     elUnmuteBtn.classList.add("hidden");
     try {
+      if (!elWaaVideo.src) {
+        elWaaVideo.src = waaBlobUrl || "mariko_waa.mp4";
+      }
       elWaaVideo.pause();
       elWaaVideo.currentTime = 0;
       elWaaVideo.muted = false;
@@ -814,9 +872,8 @@
         p.then(() => {
           elUnmuteBtn.classList.add("hidden");
         }).catch(() => {
-          // NEVER silently mute! Ask user for 1 tap so real voice plays loud & clear
+          // NEVER auto-mute or auto-skip! Keep button visible for 1-tap audio playback
           elUnmuteBtn.classList.remove("hidden");
-          clearCutsceneTimer();
         });
       }
     } catch (_) {
@@ -847,37 +904,28 @@
       });
     }
 
-    // Play REAL video immediately (keeps user-gesture context alive for audio!)
+    // Open video immediately with NO auto-skip timeout!
     clearCutsceneTimer();
     elVideoOv.classList.remove("hidden");
     playWaaWithSound();
-    // Safety timer only if video actually started playing
-    state.cutsceneTimer = setTimeout(() => {
-      if (elUnmuteBtn.classList.contains("hidden") && state.mode === "CUTSCENE") {
-        showAscend("overflow");
-      }
-    }, 6000);
   }
 
+  // Advance to Mariko ascending screen ONLY after video finishes playing
   elWaaVideo.addEventListener("ended", () => {
     clearCutsceneTimer();
-    setTimeout(() => showAscend("overflow"), 240);
+    if (state.mode === "CUTSCENE") {
+      setTimeout(() => showAscend("overflow"), 260);
+    }
   });
 
   document.getElementById("btnUnmutePlay").addEventListener("click", () => {
-    playWaaWithSound();
     clearCutsceneTimer();
-    state.cutsceneTimer = setTimeout(() => {
-      if (state.mode === "CUTSCENE") showAscend("overflow");
-    }, 6000);
+    playWaaWithSound();
   });
 
   document.getElementById("btnReplayVideo").addEventListener("click", () => {
     clearCutsceneTimer();
     playWaaWithSound();
-    state.cutsceneTimer = setTimeout(() => {
-      if (state.mode === "CUTSCENE") showAscend("overflow");
-    }, 6000);
   });
 
   function triggerKoisugi() {
@@ -931,12 +979,16 @@
     else if (state.mode === "RESULT_OK") setupCup(state.cup + 1);
   }
 
-  // Unlock media playback cleanly on Start click
+  // Unlock audio & ensure video element is ready on Start click
   document.getElementById("btnStart").addEventListener("click", () => {
     AudioSys.ensure();
     try {
       elWaaVideo.muted = false;
+      elWaaVideo.defaultMuted = false;
       elWaaVideo.volume = 1.0;
+      if (!waaReady && !elWaaVideo.src) {
+        elWaaVideo.src = "mariko_waa.mp4";
+      }
       elWaaVideo.load();
     } catch (_) {}
     elTitleOv.classList.add("hidden");
