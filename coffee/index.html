@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>まりこ珈琲 〜止めらんね！ばりちょうどよか一杯〜</title>
+<meta name="description" content="まりこさんが淹れるコーヒーをタイミングよく止める爆笑ゲーム！溢れると実写「わぁ！」のあと昇天、濃すぎるとおじさん（まこと）が昇天するばい！" />
+<style>
+  :root {
+    --cream: #fffaf0;
+    --roast: #3b2010;
+    --roast-mid: #6b3d20;
+    --latte: #f2dfc4;
+    --gold: #f5b400;
+    --gold-deep: #b87c00;
+    --beni: #e1264b;
+    --beni-dark: #a61433;
+    --mint: #2b9a84;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    color: var(--roast);
+    background: #3a2314;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: url("cafe_bg.webp") center/cover no-repeat;
+    filter: brightness(0.92) saturate(1.06);
+    z-index: 0;
+  }
+  .backdrop::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 45%, rgba(255, 245, 224, 0.16) 0%, rgba(42, 22, 10, 0.42) 100%);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 16px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .topbar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 250, 240, 0.94);
+    border: 3px solid #fff;
+    border-radius: 999px;
+    padding: 4px 16px 4px 6px;
+    box-shadow: 0 6px 16px rgba(34, 16, 4, 0.25);
+  }
+  .brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
+    border: 2px solid var(--gold);
+  }
+  .brand-title {
+    font-size: clamp(15px, 2.8vw, 20px);
+    font-weight: 900;
+    color: var(--roast);
+    line-height: 1.05;
+  }
+  .brand-sub {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--roast-mid);
+    opacity: 0.85;
+  }
+
+  .hud-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill {
+    background: rgba(255, 250, 240, 0.94);
+    border: 2.5px solid #fff;
+    border-radius: 14px;
+    padding: 4px 10px;
+    text-align: center;
+    min-width: 58px;
+    box-shadow: 0 4px 10px rgba(34, 16, 4, 0.2);
+  }
+  .pill .lbl { font-size: 9px; font-weight: 800; color: #8c6240; letter-spacing: 0.06em; }
+  .pill .val { font-size: 17px; font-weight: 900; color: var(--roast); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .pill.score .val { color: var(--beni); }
+
+  /* Characters strip (real photos!) */
+  .cast-strip {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .cast-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 250, 240, 0.9);
+    border: 2.5px solid #fff;
+    border-radius: 18px;
+    padding: 5px 10px 5px 5px;
+    box-shadow: 0 6px 14px rgba(34, 16, 4, 0.22);
+    max-width: 48%;
+  }
+  .cast-card.right {
+    flex-direction: row-reverse;
+    padding: 5px 5px 5px 10px;
+    text-align: right;
+  }
+  .cast-photo {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    object-position: center 18%;
+    border: 2.5px solid #fff;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+  .cast-photo.bounce { animation: tinyBounce 0.5s ease-in-out infinite alternate; }
+  @keyframes tinyBounce {
+    0% { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-3px) scale(1.04); }
+  }
+  .cast-name { font-size: 11px; font-weight: 900; color: var(--beni-dark); }
+  .cast-card.right .cast-name { color: var(--roast-mid); }
+  .cast-msg { font-size: 11.5px; font-weight: 800; color: var(--roast); line-height: 1.25; }
+
+  /* Main Coffee Cup Canvas Stage */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0;
+  }
+  #gameCanvas {
+    height: 100%;
+    max-height: 490px;
+    width: auto;
+    max-width: 100%;
+    display: block;
+    filter: drop-shadow(0 18px 28px rgba(24, 12, 4, 0.38));
+    cursor: pointer;
+  }
+  .stage-wrap.shake {
+    animation: boardShake 0.42s ease-in-out;
+  }
+  @keyframes boardShake {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-10px, 4px) rotate(-1.5deg); }
+    30% { transform: translate(10px, -4px) rotate(1.5deg); }
+    45% { transform: translate(-8px, 3px) rotate(-1deg); }
+    60% { transform: translate(8px, -2px) rotate(1deg); }
+    75% { transform: translate(-4px, 1px); }
+  }
+
+  .result-banner {
+    position: absolute;
+    left: 50%;
+    top: 32%;
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+    padding: 10px 24px;
+    border-radius: 999px;
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 900;
+    color: #fff;
+    border: 4px solid #fff;
+    box-shadow: 0 12px 26px rgba(0,0,0,0.34);
+    white-space: nowrap;
+  }
+  .result-banner.show {
+    animation: bannerPop 1.05s cubic-bezier(0.18, 1.28, 0.28, 1) forwards;
+  }
+  @keyframes bannerPop {
+    0%   { opacity: 0; transform: translate(-50%, -25%) scale(0.45); }
+    18%  { opacity: 1; transform: translate(-50%, -52%) scale(1.1); }
+    78%  { opacity: 1; transform: translate(-50%, -55%) scale(1.0); }
+    100% { opacity: 0; transform: translate(-50%, -72%) scale(0.95); }
+  }
+
+  /* Bottom Action Button */
+  .action-area {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .big-btn {
+    appearance: none;
+    width: min(100%, 420px);
+    border: 4px solid #fff;
+    border-radius: 999px;
+    font-size: clamp(20px, 4.5vw, 26px);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 15px 28px;
+    color: #fff;
+    background: linear-gradient(180deg, #ff5677 0%, #e1264b 100%);
+    box-shadow: 0 7px 0 var(--beni-dark), 0 14px 28px rgba(42, 12, 18, 0.36);
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+  }
+  .big-btn.pour {
+    background: linear-gradient(180deg, #8b552c 0%, #593115 100%);
+    box-shadow: 0 7px 0 #331908, 0 14px 28px rgba(24, 10, 4, 0.42);
+  }
+  .big-btn.stop {
+    background: linear-gradient(180deg, #ff4b6f 0%, #d41940 100%);
+    box-shadow: 0 7px 0 #8a0f2a, 0 14px 28px rgba(130, 14, 38, 0.45);
+    animation: pulseStop 0.48s ease-in-out infinite alternate;
+  }
+  .big-btn.next {
+    background: linear-gradient(180deg, #35b99d 0%, #228771 100%);
+    box-shadow: 0 7px 0 #155c4c, 0 14px 28px rgba(18, 72, 60, 0.4);
+  }
+  .big-btn:active {
+    transform: translateY(5px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.35), 0 6px 12px rgba(0,0,0,0.28);
+  }
+  @keyframes pulseStop {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.03); }
+  }
+  .hint-line {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff6e6;
+    text-shadow: 0 2px 6px rgba(24, 10, 2, 0.65);
+    text-align: center;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(28, 14, 6, 0.64);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.25s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 500px;
+    background: linear-gradient(180deg, #fffdf8 0%, #f8ebd4 100%);
+    border: 4px solid #fff;
+    border-radius: 28px;
+    padding: 20px 20px 22px;
+    text-align: center;
+    box-shadow: 0 26px 64px rgba(18, 8, 2, 0.55);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Title photos */
+  .title-photos {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 14px;
+    margin: 6px 0 12px;
+  }
+  .t-photo-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .t-photo-box img {
+    width: 118px;
+    height: 118px;
+    border-radius: 22px;
+    object-fit: cover;
+    object-position: center 20%;
+    border: 4px solid #fff;
+    box-shadow: 0 10px 20px rgba(42, 20, 6, 0.26);
+  }
+  .t-photo-box span {
+    background: var(--roast);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .t-photo-box.mariko span { background: var(--beni); }
+
+  .modal-tag {
+    display: inline-block;
+    background: var(--beni);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+  .modal-title {
+    margin: 0;
+    font-size: clamp(26px, 5.5vw, 34px);
+    font-weight: 900;
+    color: var(--roast);
+    line-height: 1.1;
+  }
+  .modal-desc {
+    margin: 8px 0 16px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--roast-mid);
+    line-height: 1.5;
+  }
+
+  /* Real Video Cutscene Modal (Overflow "わぁ！") */
+  .video-box {
+    position: relative;
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    background: #000;
+    margin: 8px 0 12px;
+  }
+  #waaVideo {
+    width: 100%;
+    max-height: 50vh;
+    display: block;
+    background: #000;
+  }
+  .waa-caption {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    font-size: clamp(26px, 6vw, 38px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow:
+      -3px -3px 0 #a61433, 3px -3px 0 #a61433,
+      -3px  3px 0 #a61433, 3px  3px 0 #a61433,
+      0 6px 14px rgba(0,0,0,0.65);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Real Makoto "濃すぎ…" falling cutscene */
+  .koisugi-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 4px solid #fff;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.4);
+    margin: 8px 0 12px;
+    background: #1a0f08;
+  }
+  #makotoKoisugiImg {
+    width: 100%;
+    max-height: 46vh;
+    object-fit: cover;
+    display: block;
+    transform-origin: center 80%;
+  }
+  #makotoKoisugiImg.fall-anim {
+    animation: makotoFall 1.85s cubic-bezier(0.25, 0.7, 0.35, 1) forwards;
+  }
+  @keyframes makotoFall {
+    0%   { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    20%  { transform: scale(1.06) rotate(-4deg); filter: sepia(0.3) contrast(1.1); }
+    42%  { transform: scale(1.06) rotate(5deg); filter: sepia(0.45) contrast(1.15); }
+    72%  { transform: scale(1.02) rotate(-10deg) translateY(10px); filter: grayscale(0.4) contrast(1.2); }
+    100% { transform: scale(0.95) rotate(-18deg) translateY(34px); filter: grayscale(0.85) brightness(0.7); }
+  }
+  .koisugi-caption {
+    position: absolute;
+    left: 50%;
+    top: 14%;
+    transform: translateX(-50%);
+    font-size: clamp(30px, 7vw, 44px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow:
+      -3px -3px 0 #261408, 3px -3px 0 #261408,
+      -3px  3px 0 #261408, 3px  3px 0 #261408,
+      0 6px 14px rgba(0,0,0,0.8);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Ascending Heaven Illustration Modal */
+  .heaven-modal {
+    background: linear-gradient(180deg, #e8f6ff 0%, #fff6d6 100%);
+    border-color: #fff;
+  }
+  .ascend-stage {
+    position: relative;
+    width: 100%;
+    max-height: 52vh;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 4px solid #fff;
+    box-shadow: 0 14px 36px rgba(180, 130, 10, 0.35);
+    margin: 6px 0 12px;
+    background: linear-gradient(180deg, #6ec4f2 0%, #fff6c8 100%);
+  }
+  #ascendImg {
+    width: 100%;
+    max-height: 52vh;
+    object-fit: cover;
+    display: block;
+    animation: floatUp 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(8px) scale(1.02); }
+    100% { transform: translateY(-10px) scale(1.06); }
+  }
+  .heaven-rays {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,230,0.55) 0%, rgba(255,255,255,0) 65%);
+    pointer-events: none;
+  }
+  .ascend-stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 8px 0 14px;
+  }
+  .stat-chip {
+    background: rgba(255,255,255,0.92);
+    border: 2px solid #ecd5b0;
+    border-radius: 14px;
+    padding: 6px 16px;
+    min-width: 100px;
+  }
+  .stat-chip .lbl { font-size: 10px; font-weight: 800; color: #8c6240; }
+  .stat-chip .val { font-size: 22px; font-weight: 900; color: var(--beni); }
+
+  .sec-btn {
+    appearance: none;
+    border: 2.5px solid #d5b895;
+    background: #fff;
+    color: var(--roast);
+    font-size: 14px;
+    font-weight: 900;
+    padding: 9px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 520px) {
+    .app { padding: 6px 10px 12px; }
+    .cast-photo { width: 44px; height: 44px; }
+    .cast-msg { font-size: 10.5px; }
+    .t-photo-box img { width: 96px; height: 96px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop"></div>
+
+<div class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="mariko_photo.webp" alt="まりこ" />
+      <div>
+        <div class="brand-title">まりこ珈琲</div>
+        <div class="brand-sub">ちょうどよかタイミングで止めるばい！</div>
+      </div>
+    </div>
+    <div class="hud-pills">
+      <div class="pill score">
+        <div class="lbl">CUP</div>
+        <div class="val" id="cupVal">1</div>
+      </div>
+      <div class="pill">
+        <div class="lbl">SCORE</div>
+        <div class="val" id="scoreVal">0</div>
+      </div>
+      <div class="pill">
+        <div class="lbl">BEST</div>
+        <div class="val" id="bestVal">0</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cast Strip (Real Photos!) -->
+  <section class="cast-strip">
+    <div class="cast-card">
+      <img class="cast-photo" id="marikoStripImg" src="mariko_photo.webp" alt="まりこ" />
+      <div>
+        <div class="cast-name">まりこ</div>
+        <div class="cast-msg" id="marikoMsg">ちょうどよかトコで止めんね！</div>
+      </div>
+    </div>
+    <div class="cast-card right">
+      <img class="cast-photo" id="makotoStripImg" src="makoto_normal.webp" alt="まこと" />
+      <div>
+        <div class="cast-name">まこと</div>
+        <div class="cast-msg" id="makotoMsg">薄すぎても濃すぎてもいかんばい</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Cup Stage -->
+  <main class="stage-wrap" id="stageWrap">
+    <canvas id="gameCanvas" width="420" height="520"></canvas>
+    <div class="result-banner" id="resultBanner">ばりうまか〜！</div>
+  </main>
+
+  <!-- Action Button -->
+  <footer class="action-area">
+    <button class="big-btn pour" id="actionBtn">☕ 淹れ始めるばい！</button>
+    <div class="hint-line" id="hintLine">カップかボタンをタップ（PCは Space キー）で操作できるばい！</div>
+  </footer>
+</div>
+
+<!-- Title Overlay -->
+<div class="overlay" id="titleOverlay">
+  <div class="modal">
+    <span class="modal-tag">実写＆実音声スペシャルばい！</span>
+    <h1 class="modal-title">まりこ珈琲</h1>
+    <div class="title-photos">
+      <div class="t-photo-box mariko">
+        <img src="mariko_photo.webp" alt="まりこ" />
+        <span>まりこ（淹れる人）</span>
+      </div>
+      <div class="t-photo-box">
+        <img src="makoto_normal.webp" alt="まこと" />
+        <span>まこと（飲む人）</span>
+      </div>
+    </div>
+    <p class="modal-desc">
+      まりこさんがコーヒーを淹れるのを、<strong>金のゾーン</strong>で止めんしゃい！<br />
+      ・<strong>溢れたら</strong>：まりこさんが実写で「わぁ！」と叫んで昇天ばい…<br />
+      ・<strong>少なすぎたら</strong>：まことさんが「濃すぎ…」と倒れて昇天ばい…
+    </p>
+    <button class="big-btn" id="btnStart" style="width:100%;">▶ コーヒーば淹れるばい！</button>
+  </div>
+</div>
+
+<!-- Overflow Real Video Overlay ("わぁ！") -->
+<div class="overlay hidden" id="videoOverlay">
+  <div class="modal">
+    <span class="modal-tag">あふれたばいーー！！</span>
+    <h2 class="modal-title" style="font-size:26px;">まりこ、大パニック！</h2>
+    <div class="video-box">
+      <video id="waaVideo" src="mariko_waa.mp4" playsinline preload="auto"></video>
+      <div class="waa-caption">「わぁーーー！！」</div>
+    </div>
+    <button class="sec-btn" id="btnSkipVideo">昇天シーンへいくばい →</button>
+  </div>
+</div>
+
+<!-- Too Little / Too Strong Real Makoto Overlay ("濃すぎ…") -->
+<div class="overlay hidden" id="koisugiOverlay">
+  <div class="modal">
+    <span class="modal-tag" style="background:#5a3418;">少なすぎたばい…</span>
+    <h2 class="modal-title" style="font-size:26px;">まこと、限界突破…</h2>
+    <div class="koisugi-wrap">
+      <img id="makotoKoisugiImg" src="makoto_koisugi.webp" alt="濃すぎ…" />
+      <div class="koisugi-caption">「濃すぎ…」</div>
+    </div>
+    <button class="sec-btn" id="btnSkipKoisugi">昇天シーンへいくばい →</button>
+  </div>
+</div>
+
+<!-- Ascending Heaven Game Over Overlay -->
+<div class="overlay hidden" id="ascendOverlay">
+  <div class="modal heaven-modal">
+    <span class="modal-tag" id="ascendTag">GAME OVER</span>
+    <h2 class="modal-title" id="ascendTitle" style="font-size:28px;">昇天したばい…</h2>
+    <div class="ascend-stage">
+      <img id="ascendImg" src="mariko_ascend.webp" alt="昇天" />
+      <div class="heaven-rays"></div>
+    </div>
+    <p class="modal-desc" id="ascendDesc" style="margin:4px 0 6px;"></p>
+    <div class="ascend-stats">
+      <div class="stat-chip">
+        <div class="lbl">淹れた杯数</div>
+        <div class="val" id="resCups">0杯</div>
+      </div>
+      <div class="stat-chip">
+        <div class="lbl">SCORE</div>
+        <div class="val" id="resScore">0</div>
+      </div>
+    </div>
+    <button class="big-btn" id="btnRetry" style="width:100%; font-size:20px; padding:12px;">↻ もっかい淹れるばい！</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const safeStorage = {
+    get(k, d = "0") { try { const v = localStorage.getItem(k); return v !== null ? v : d; } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} }
+  };
+
+  // Web Audio Synthesizer (pouring, success chime, fall sound, heaven chord)
+  const AudioSys = {
+    ctx: null,
+    pourOsc: null,
+    pourGain: null,
+    ensure() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      } catch (_) {}
+    },
+    startPour() {
+      this.ensure();
+      if (!this.ctx) return;
+      try {
+        this.stopPour();
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(190, t);
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(520, t);
+        filter.Q.setValueAtTime(2.5, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.07, t + 0.05);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        this.pourOsc = osc;
+        this.pourGain = gain;
+      } catch (_) {}
+    },
+    updatePour(level) {
+      if (!this.ctx || !this.pourOsc) return;
+      try {
+        const freq = 180 + level * 420 + Math.sin(performance.now() * 0.045) * 18;
+        this.pourOsc.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.02);
+      } catch (_) {}
+    },
+    stopPour() {
+      if (this.pourOsc) {
+        try {
+          this.pourGain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.04);
+          this.pourOsc.stop(this.ctx.currentTime + 0.05);
+        } catch (_) {}
+        this.pourOsc = null;
+        this.pourGain = null;
+      }
+    },
+    tone(f, dur, type = "triangle", vol = 0.09, delay = 0, slide = null) {
+      if (!this.ctx) return;
+      try {
+        const t = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      } catch (_) {}
+    },
+    good(perfect) {
+      const notes = perfect ? [523.3, 659.3, 784, 1046.5] : [440, 554.4, 659.3];
+      notes.forEach((f, i) => this.tone(f, 0.18, "triangle", 0.11, i * 0.08));
+    },
+    koisugi() {
+      this.tone(240, 0.35, "sawtooth", 0.06, 0, 120);
+      this.tone(180, 0.45, "sawtooth", 0.06, 0.25, 70);
+      this.tone(120, 0.65, "sawtooth", 0.05, 0.55, 48);
+    },
+    heaven() {
+      // Dreamy ascending angel harp chord
+      [392.0, 493.9, 587.3, 784.0, 987.8, 1174.7].forEach((f, i) => {
+        this.tone(f, 0.9, "sine", 0.065, i * 0.14);
+      });
+    }
+  };
+
+  // DOM refs
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const elStage = document.getElementById("stageWrap");
+  const elCup = document.getElementById("cupVal");
+  const elScore = document.getElementById("scoreVal");
+  const elBest = document.getElementById("bestVal");
+  const elMarikoMsg = document.getElementById("marikoMsg");
+  const elMakotoMsg = document.getElementById("makotoMsg");
+  const elMarikoImg = document.getElementById("marikoStripImg");
+  const elMakotoImg = document.getElementById("makotoStripImg");
+  const elActionBtn = document.getElementById("actionBtn");
+  const elHint = document.getElementById("hintLine");
+  const elBanner = document.getElementById("resultBanner");
+
+  const elTitleOv = document.getElementById("titleOverlay");
+  const elVideoOv = document.getElementById("videoOverlay");
+  const elWaaVideo = document.getElementById("waaVideo");
+  const elKoisugiOv = document.getElementById("koisugiOverlay");
+  const elKoisugiImg = document.getElementById("makotoKoisugiImg");
+  const elAscendOv = document.getElementById("ascendOverlay");
+  const elAscendTag = document.getElementById("ascendTag");
+  const elAscendTitle = document.getElementById("ascendTitle");
+  const elAscendImg = document.getElementById("ascendImg");
+  const elAscendDesc = document.getElementById("ascendDesc");
+  const elResCups = document.getElementById("resCups");
+  const elResScore = document.getElementById("resScore");
+
+  const state = {
+    mode: "TITLE", // TITLE, READY, POURING, RESULT_OK, CUTSCENE, GAMEOVER
+    cup: 1,
+    score: 0,
+    best: Number(safeStorage.get("mariko_coffee_best", "0")) || 0,
+    level: 0,       // 0.0 .. 1.12 (1.0 = brim / overflow!)
+    speed: 0.48,    // level per second
+    zoneMin: 0.72,  // good lower bound
+    zoneMax: 0.92,  // good upper bound
+    perfMin: 0.79,
+    perfMax: 0.86,
+    spilling: false,
+    spillAmount: 0,
+    steam: [],
+    drops: [],
+    time: 0,
+    lastTs: 0,
+    cutsceneTimer: null,
+  };
+
+  elBest.textContent = state.best.toLocaleString();
+
+  function setupCup(num) {
+    state.cup = num;
+    state.level = 0;
+    state.spilling = false;
+    state.spillAmount = 0;
+    state.drops = [];
+    // Gradually increase difficulty
+    const d = Math.min(num - 1, 14);
+    const width = Math.max(0.11, 0.23 - d * 0.0085);
+    const center = 0.72 + Math.random() * 0.14; // 0.72..0.86
+    state.zoneMax = Math.min(0.96, center + width / 2);
+    state.zoneMin = Math.max(0.45, state.zoneMax - width);
+    const pMid = (state.zoneMin + state.zoneMax) / 2;
+    const pHalf = width * 0.22;
+    state.perfMin = pMid - pHalf;
+    state.perfMax = pMid + pHalf;
+    state.speed = 0.44 + d * 0.048 + Math.random() * 0.05;
+
+    elCup.textContent = num;
+    elScore.textContent = state.score.toLocaleString();
+    elMarikoMsg.textContent = num === 1 ? "ちょうどよかトコで止めんね！" : `${num}杯目、ばり張り切るばい！`;
+    elMakotoMsg.textContent = num <= 2 ? "薄すぎても濃すぎてもいかんばい" : "おっ、だんだん速なっとうぞ〜";
+    elMarikoImg.classList.remove("bounce");
+    elMakotoImg.src = "makoto_normal.webp";
+    elActionBtn.className = "big-btn pour";
+    elActionBtn.textContent = "☕ 淹れ始めるばい！";
+    elHint.textContent = "タップすると注ぎ始めるばい！もう1回タップでストップ！";
+    state.mode = "READY";
+  }
+
+  function showBanner(text, bg) {
+    elBanner.textContent = text;
+    elBanner.style.background = bg;
+    elBanner.classList.remove("show");
+    void elBanner.offsetWidth;
+    elBanner.classList.add("show");
+  }
+
+  function startPouring() {
+    if (state.mode !== "READY") return;
+    state.mode = "POURING";
+    AudioSys.startPour();
+    elMarikoImg.classList.add("bounce");
+    elMarikoMsg.textContent = "トクトクトク…今ばい！？";
+    elMakotoMsg.textContent = "おっ、いい感じやないの…";
+    elActionBtn.className = "big-btn stop";
+    elActionBtn.textContent = "🛑 ここで止めるばい！";
+    elHint.textContent = "金のゾーンに入ったらタイミングよくタップ！！";
+  }
+
+  function stopPouring() {
+    if (state.mode !== "POURING") return;
+    AudioSys.stopPour();
+    elMarikoImg.classList.remove("bounce");
+
+    const lv = state.level;
+    if (lv >= 1.0) {
+      triggerOverflow();
+      return;
+    }
+    if (lv < state.zoneMin) {
+      triggerKoisugi();
+      return;
+    }
+    if (lv > state.zoneMax) {
+      // Slightly over zone before 1.0 -> counts as spill/overflow!
+      state.level = 1.04;
+      triggerOverflow();
+      return;
+    }
+
+    // Success!
+    const isPerfect = lv >= state.perfMin && lv <= state.perfMax;
+    const pts = isPerfect ? 300 + state.cup * 50 : 150 + state.cup * 25;
+    state.score += pts;
+    if (state.score > state.best) {
+      state.best = state.score;
+      safeStorage.set("mariko_coffee_best", state.best);
+      elBest.textContent = state.best.toLocaleString();
+    }
+    elScore.textContent = state.score.toLocaleString();
+    AudioSys.good(isPerfect);
+    showBanner(isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`, isPerfect ? "linear-gradient(180deg,#ffbf00,#d48200)" : "linear-gradient(180deg,#35b99d,#1f7f6a)");
+    elMarikoMsg.textContent = isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
+    elMakotoMsg.textContent = isPerfect ? "これぞ極上！おかわり頼むばい！" : "うんうん、ちょうどよか味やね〜";
+    state.mode = "RESULT_OK";
+    elActionBtn.className = "big-btn next";
+    elActionBtn.textContent = `▶ ${state.cup + 1}杯目いくばい！`;
+    elHint.textContent = "タップでつぎの一杯を淹れるばい！";
+  }
+
+  function clearCutsceneTimer() {
+    if (state.cutsceneTimer) {
+      clearTimeout(state.cutsceneTimer);
+      state.cutsceneTimer = null;
+    }
+  }
+
+  function triggerOverflow() {
+    state.mode = "CUTSCENE";
+    state.spilling = true;
+    AudioSys.stopPour();
+    elStage.classList.remove("shake");
+    void elStage.offsetWidth;
+    elStage.classList.add("shake");
+    elMarikoMsg.textContent = "わぁぁぁぁ！！溢れたばい！！";
+    elMakotoMsg.textContent = "おいおい、びちゃびちゃやぞ〜！";
+
+    // Spawn coffee splash droplets
+    for (let i = 0; i < 40; i++) {
+      state.drops.push({
+        x: 210 + (Math.random() - 0.5) * 160,
+        y: 196,
+        vx: (Math.random() - 0.5) * 260,
+        vy: -80 - Math.random() * 160,
+        r: 4 + Math.random() * 7,
+        life: 0.9 + Math.random() * 0.5
+      });
+    }
+
+    clearCutsceneTimer();
+    state.cutsceneTimer = setTimeout(() => {
+      // Show REAL video with REAL "わぁ！" voice!
+      elVideoOv.classList.remove("hidden");
+      try {
+        elWaaVideo.currentTime = 0;
+        elWaaVideo.muted = false;
+        elWaaVideo.volume = 1.0;
+        const p = elWaaVideo.play();
+        if (p && p.catch) {
+          p.catch(() => {
+            // Fallback: try muted if browser blocked sound autoplay
+            elWaaVideo.muted = true;
+            elWaaVideo.play().catch(() => {});
+          });
+        }
+      } catch (_) {}
+      // Safety fallback in case 'ended' doesn't fire
+      state.cutsceneTimer = setTimeout(() => showAscend("overflow"), 4600);
+    }, 380);
+  }
+
+  elWaaVideo.addEventListener("ended", () => {
+    clearCutsceneTimer();
+    setTimeout(() => showAscend("overflow"), 260);
+  });
+
+  function triggerKoisugi() {
+    state.mode = "CUTSCENE";
+    AudioSys.stopPour();
+    AudioSys.koisugi();
+    elMakotoImg.src = "makoto_koisugi.webp";
+    elMakotoMsg.textContent = "うっ…濃すぎ…";
+    elMarikoMsg.textContent = "あらっ！？止めるん早すぎたばい！";
+
+    clearCutsceneTimer();
+    state.cutsceneTimer = setTimeout(() => {
+      elKoisugiOv.classList.remove("hidden");
+      elKoisugiImg.classList.remove("fall-anim");
+      void elKoisugiImg.offsetWidth;
+      elKoisugiImg.classList.add("fall-anim");
+      state.cutsceneTimer = setTimeout(() => showAscend("koisugi"), 2300);
+    }, 360);
+  }
+
+  function showAscend(reason) {
+    clearCutsceneTimer();
+    try { elWaaVideo.pause(); } catch (_) {}
+    elVideoOv.classList.add("hidden");
+    elKoisugiOv.classList.add("hidden");
+    state.mode = "GAMEOVER";
+    AudioSys.heaven();
+
+    if (reason === "overflow") {
+      elAscendTag.textContent = "あふれすぎゲームオーバー";
+      elAscendTag.style.background = "#e1264b";
+      elAscendTitle.textContent = "まりこ、昇天ばい…";
+      elAscendImg.src = "mariko_ascend.webp";
+      elAscendDesc.textContent = "コーヒーば溢れさせてしもうて、笑顔で天に召されたばい…";
+    } else {
+      elAscendTag.textContent = "濃すぎゲームオーバー";
+      elAscendTag.style.background = "#5a3418";
+      elAscendTitle.textContent = "まこと、昇天ばい…";
+      elAscendImg.src = "makoto_ascend.webp";
+      elAscendDesc.textContent = "あまりに濃すぎて「濃すぎ…」って言いながら天に召されたばい…";
+    }
+    elResCups.textContent = `${Math.max(0, state.cup - 1)}杯`;
+    elResScore.textContent = state.score.toLocaleString();
+    elAscendOv.classList.remove("hidden");
+  }
+
+  function handlePrimaryAction() {
+    AudioSys.ensure();
+    if (state.mode === "READY") startPouring();
+    else if (state.mode === "POURING") stopPouring();
+    else if (state.mode === "RESULT_OK") setupCup(state.cup + 1);
+  }
+
+  // Unlock video audio slightly on user Start click (great for iOS Safari!)
+  document.getElementById("btnStart").addEventListener("click", () => {
+    AudioSys.ensure();
+    try {
+      elWaaVideo.muted = true;
+      const p = elWaaVideo.play();
+      if (p && p.then) {
+        p.then(() => { elWaaVideo.pause(); elWaaVideo.currentTime = 0; elWaaVideo.muted = false; }).catch(() => {});
+      }
+    } catch (_) {}
+    elTitleOv.classList.add("hidden");
+    state.score = 0;
+    setupCup(1);
+  });
+
+  elActionBtn.addEventListener("click", handlePrimaryAction);
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    handlePrimaryAction();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+      if (state.mode === "TITLE") document.getElementById("btnStart").click();
+      else handlePrimaryAction();
+    }
+  });
+
+  document.getElementById("btnSkipVideo").addEventListener("click", () => showAscend("overflow"));
+  document.getElementById("btnSkipKoisugi").addEventListener("click", () => showAscend("koisugi"));
+  document.getElementById("btnRetry").addEventListener("click", () => {
+    elAscendOv.classList.add("hidden");
+    state.score = 0;
+    setupCup(1);
+  });
+
+  // ==========================================================
+  // CANVAS RENDERING (Cozy Glass Mug, Hot Coffee Stream, Gold Zone)
+  // ==========================================================
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function render() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Table surface
+    const tblGrad = ctx.createLinearGradient(0, 445, 0, H);
+    tblGrad.addColorStop(0, "#b97c45");
+    tblGrad.addColorStop(1, "#7d4b23");
+    roundRect(ctx, 20, 452, W - 40, 56, 20);
+    ctx.fillStyle = tblGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Saucer coaster
+    ctx.fillStyle = "#fff8ec";
+    ctx.beginPath();
+    ctx.ellipse(210, 458, 128, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#d9c2a3";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Overflow puddle on table
+    if (state.spilling && state.spillAmount > 0) {
+      const pw = Math.min(180, 70 + state.spillAmount * 220);
+      ctx.fillStyle = "rgba(62, 28, 10, 0.92)";
+      ctx.beginPath();
+      ctx.ellipse(210, 466, pw, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Coffee spout at top (pouring kettle/machine nozzle)
+    const nozzleGrad = ctx.createLinearGradient(184, 24, 236, 24);
+    nozzleGrad.addColorStop(0, "#5c5c5c");
+    nozzleGrad.addColorStop(0.35, "#f0f0f0");
+    nozzleGrad.addColorStop(1, "#444");
+    roundRect(ctx, 186, 12, 48, 56, 14);
+    ctx.fillStyle = nozzleGrad;
+    ctx.fill();
+    ctx.fillStyle = "#2b2b2b";
+    ctx.fillRect(196, 62, 28, 14);
+
+    // Mug handle on right
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 250, 242, 0.92)";
+    ctx.lineWidth = 22;
+    ctx.beginPath();
+    ctx.arc(308, 318, 50, -Math.PI * 0.42, Math.PI * 0.42);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(204, 178, 144, 0.65)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(308, 318, 50, -Math.PI * 0.42, Math.PI * 0.42);
+    ctx.stroke();
+    ctx.restore();
+
+    // Glass Mug inner bounds
+    const mx = 112, my = 198, mw = 196, mh = 252;
+
+    // Back glass wall
+    ctx.save();
+    roundRect(ctx, mx, my, mw, mh, 28);
+    ctx.fillStyle = "rgba(255, 252, 246, 0.34)";
+    ctx.fill();
+    ctx.clip();
+
+    // Coffee liquid fill
+    const clampedLv = Math.min(1.0, state.level);
+    const liquidH = clampedLv * mh;
+    const ly = my + mh - liquidH;
+
+    if (clampedLv > 0.002) {
+      // Rich coffee gradient (darker when shallow = "濃すぎ", warm amber crema on top!)
+      const cofGrad = ctx.createLinearGradient(0, ly, 0, my + mh);
+      cofGrad.addColorStop(0, "#703a16");
+      cofGrad.addColorStop(0.18, "#4a2209");
+      cofGrad.addColorStop(1, "#1e0b02");
+      ctx.fillStyle = cofGrad;
+      ctx.fillRect(mx, ly, mw, liquidH + 4);
+
+      // Crema wavy foam line
+      ctx.fillStyle = "#c98e4d";
+      ctx.beginPath();
+      ctx.moveTo(mx, ly + 8);
+      for (let x = 0; x <= mw; x += 12) {
+        const wave = Math.sin(x * 0.06 + state.time * (state.mode === "POURING" ? 11 : 3.5)) * (state.mode === "POURING" ? 4.5 : 1.5);
+        ctx.lineTo(mx + x, ly + wave);
+      }
+      ctx.lineTo(mx + mw, ly + 12);
+      ctx.lineTo(mx, ly + 12);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Target Gold Zone (shown on the mug side)
+    const zyTop = my + mh - state.zoneMax * mh;
+    const zyBot = my + mh - state.zoneMin * mh;
+    const zH = zyBot - zyTop;
+
+    ctx.fillStyle = "rgba(255, 208, 38, 0.24)";
+    ctx.fillRect(mx, zyTop, mw, zH);
+
+    // Perfect sweet-spot band
+    const pyTop = my + mh - state.perfMax * mh;
+    const pyBot = my + mh - state.perfMin * mh;
+    ctx.fillStyle = "rgba(255, 232, 92, 0.42)";
+    ctx.fillRect(mx, pyTop, mw, pyBot - pyTop);
+
+    // Dashed target lines
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = "#ffd93b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(mx, zyTop); ctx.lineTo(mx + mw, zyTop);
+    ctx.moveTo(mx, zyBot); ctx.lineTo(mx + mw, zyBot);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.restore();
+
+    // Target Zone Label Tag on the left side of the mug
+    const zMid = (zyTop + zyBot) / 2;
+    ctx.save();
+    roundRect(ctx, 16, zMid - 18, 86, 36, 12);
+    ctx.fillStyle = "#f5b400";
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = "#3b2010";
+    ctx.font = "900 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("ここばい！", 59, zMid);
+    // Little pointer arrow
+    ctx.beginPath();
+    ctx.moveTo(102, zMid - 6);
+    ctx.lineTo(112, zMid);
+    ctx.lineTo(102, zMid + 6);
+    ctx.closePath();
+    ctx.fillStyle = "#f5b400";
+    ctx.fill();
+    ctx.restore();
+
+    // "濃すぎ…" danger indicator below zone
+    if (zyBot < my + mh - 36) {
+      ctx.fillStyle = "rgba(255, 240, 224, 0.78)";
+      ctx.font = "900 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("▼ 濃すぎ…ゾーン", mx + mw / 2, zyBot + (my + mh - zyBot) / 2 + 12);
+    }
+
+    // Active coffee pouring stream from nozzle into mug
+    if (state.mode === "POURING" || state.spilling) {
+      const streamGrad = ctx.createLinearGradient(202, 0, 218, 0);
+      streamGrad.addColorStop(0, "#3b1806");
+      streamGrad.addColorStop(0.45, "#8f4e22");
+      streamGrad.addColorStop(1, "#2a0f03");
+      const sw = 10 + Math.sin(state.time * 24) * 2.2;
+      const targetY = Math.min(my + mh, my + mh - clampedLv * mh + 6);
+      ctx.fillStyle = streamGrad;
+      ctx.fillRect(210 - sw / 2, 74, sw, Math.max(0, targetY - 74));
+    }
+
+    // Overflow spilling rivulets down mug sides
+    if (state.spilling) {
+      ctx.fillStyle = "#4d230a";
+      const dripLen = Math.min(mh + 14, state.spillAmount * 420);
+      roundRect(ctx, mx - 5, my + 2, 16, dripLen, 8);
+      ctx.fill();
+      roundRect(ctx, mx + mw - 11, my + 2, 18, dripLen * 0.92, 8);
+      ctx.fill();
+    }
+
+    // Mug outer thick glass rim & glossy reflection
+    roundRect(ctx, mx, my, mw, mh, 28);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+    ctx.stroke();
+
+    // Top oval opening rim
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.beginPath();
+    ctx.ellipse(mx + mw / 2, my + 2, mw / 2, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Vertical glass highlight
+    const refG = ctx.createLinearGradient(mx + 14, 0, mx + 36, 0);
+    refG.addColorStop(0, "rgba(255,255,255,0.42)");
+    refG.addColorStop(1, "rgba(255,255,255,0)");
+    roundRect(ctx, mx + 14, my + 22, 22, mh - 46, 11);
+    ctx.fillStyle = refG;
+    ctx.fill();
+
+    // Steam particles
+    for (const s of state.steam) {
+      ctx.save();
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = "#fff8ee";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Splash droplets
+    for (const d of state.drops) {
+      ctx.fillStyle = "#4d230a";
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function tick(ts) {
+    if (!state.lastTs) state.lastTs = ts;
+    const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
+    state.time += dt;
+
+    if (state.mode === "POURING") {
+      state.level += state.speed * dt;
+      AudioSys.updatePour(state.level);
+      if (state.level >= 1.0) {
+        state.level = 1.04;
+        triggerOverflow();
+      }
+    }
+    if (state.spilling) {
+      state.spillAmount += dt;
+    }
+
+    // Steam spawn
+    if (state.level > 0.08 && Math.random() < 0.25) {
+      const ly = 198 + 252 - Math.min(1, state.level) * 252;
+      state.steam.push({
+        x: 130 + Math.random() * 160,
+        y: ly - 4,
+        vx: (Math.random() - 0.5) * 22,
+        vy: -36 - Math.random() * 28,
+        r: 7 + Math.random() * 8,
+        a: 0.42
+      });
+    }
+    for (let i = state.steam.length - 1; i >= 0; i--) {
+      const s = state.steam[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.r += 7 * dt;
+      s.a -= 0.48 * dt;
+      if (s.a <= 0) state.steam.splice(i, 1);
+    }
+
+    for (let i = state.drops.length - 1; i >= 0; i--) {
+      const d = state.drops[i];
+      d.life -= dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vy += 580 * dt;
+      if (d.life <= 0) state.drops.splice(i, 1);
+    }
+
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  setupCup(1);
+  state.mode = "TITLE";
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
