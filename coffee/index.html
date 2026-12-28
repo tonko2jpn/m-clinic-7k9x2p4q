@@ -524,7 +524,6 @@
   </main>
 
   <footer class="action-area">
-    <button class="special-btn hidden" id="btnSpecial">🐕 必殺技！タロー召喚ばい！ (T)</button>
     <button class="big-btn pour" id="actionBtn">☕ 淹れ始めるばい！</button>
     <div class="hint-line" id="hintLine">カップかボタンをタップ（PCは Space キー）で操作できるばい！</div>
   </footer>
@@ -756,7 +755,6 @@
   const elCupNameChip = document.getElementById("cupNameChip");
   const elCupSpeedChip = document.getElementById("cupSpeedChip");
   const elTaroChip = document.getElementById("taroGaugeChip");
-  const elBtnSpecial = document.getElementById("btnSpecial");
   const elTaroRush = document.getElementById("taroRush");
   const elMarikoMsg = document.getElementById("marikoMsg");
   const elMakotoMsg = document.getElementById("makotoMsg");
@@ -807,14 +805,11 @@
 
   function updateTaroUI() {
     if (state.specialReady) {
-      elTaroChip.textContent = "🐕 タロー OKばい！";
+      elTaroChip.textContent = "🐕 タロー待機中！";
       elTaroChip.classList.add("ready");
-      const canUse = state.mode === "POURING" || state.mode === "READY";
-      elBtnSpecial.classList.toggle("hidden", !canUse);
     } else {
       elTaroChip.textContent = `🐕 タロー ${Math.min(state.streak, 3)}/3`;
       elTaroChip.classList.remove("ready");
-      elBtnSpecial.classList.add("hidden");
     }
   }
 
@@ -886,7 +881,7 @@
     elActionBtn.className = "big-btn pour";
     elActionBtn.textContent = "☕ 淹れ始めるばい！";
     elHint.textContent = state.specialReady
-      ? "必殺技OKばい！溢れそうになったら「タロー召喚(T)」ば押さんね！"
+      ? "🐕 タロー待機中！溢れても1回だけ自動で助けてくれるばい！"
       : "タップすると注ぎ始めるばい！もう1回タップでストップ！";
     state.mode = "READY";
     updateTaroUI();
@@ -910,15 +905,12 @@
     elActionBtn.className = "big-btn stop";
     elActionBtn.textContent = "🛑 ここで止めるばい！";
     elHint.textContent = state.specialReady
-      ? "ピンチの時は 🐕 タロー召喚(T) で溢れを戻せるばい！"
+      ? "🐕 タローが待機しとるけん、溢れても安心ばい！"
       : "金のゾーンに入ったらタイミングよくタップ！！";
     updateTaroUI();
   }
 
   function activateTaroSpecial() {
-    if (!state.specialReady) return;
-    if (state.mode !== "POURING" && state.mode !== "READY") return;
-
     AudioSys.stopPour();
     AudioSys.taroBurst();
     elMarikoImg.classList.remove("bounce");
@@ -951,7 +943,7 @@
     state.mode = "RESULT_OK";
     elActionBtn.className = "big-btn next";
     elActionBtn.textContent = `▶ ${state.cup + 1}杯目いくばい！`;
-    elHint.textContent = "あと3回連続成功でまたタロー召喚できるばい！";
+    elHint.textContent = "あと3回連続成功でまたタローが待機するばい！";
     updateTaroUI();
   }
 
@@ -993,10 +985,10 @@
     elScore.textContent = state.score.toLocaleString();
     AudioSys.good(isPerfect);
     showBanner(
-      state.specialReady ? `🐕 タロー必殺技OK！ +${pts}` : isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`,
+      state.specialReady ? `🐕 タロー待機OK！ +${pts}` : isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`,
       isPerfect ? "linear-gradient(180deg,#ffbf00,#d48200)" : "linear-gradient(180deg,#35b99d,#1f7f6a)"
     );
-    elMarikoMsg.textContent = state.specialReady ? "3連続成功ばい！タロー召喚OKやけん！" : isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
+    elMarikoMsg.textContent = state.specialReady ? "3連続成功！次は溢れてもタローが助けるばい！" : isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
     elMakotoMsg.textContent = isPerfect ? "これぞ極上！おかわり頼むばい！" : "うんうん、ちょうどよか味やね〜";
     state.mode = "RESULT_OK";
     elActionBtn.className = "big-btn next";
@@ -1088,6 +1080,10 @@
   }
 
   function triggerOverflow() {
+    if (state.specialReady) {
+      activateTaroSpecial();
+      return;
+    }
     state.mode = "CUTSCENE";
     state.spilling = true;
     AudioSys.stopPour();
@@ -1203,21 +1199,11 @@
   });
 
   elActionBtn.addEventListener("click", handlePrimaryAction);
-  elBtnSpecial.addEventListener("click", (e) => {
-    e.stopPropagation();
-    AudioSys.ensure();
-    activateTaroSpecial();
-  });
   canvas.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     handlePrimaryAction();
   });
   window.addEventListener("keydown", (e) => {
-    if (e.code === "KeyT") {
-      e.preventDefault();
-      activateTaroSpecial();
-      return;
-    }
     if (e.code === "Space" || e.code === "Enter") {
       e.preventDefault();
       if (state.mode === "TITLE") document.getElementById("btnStart").click();
