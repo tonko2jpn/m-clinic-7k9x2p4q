@@ -467,6 +467,13 @@
   <img class="taro-rush-img" src="taro.webp" alt="ボーダーコリー タロー" />
 </div>
 
+<!-- Hilarious Taro Dilution Rescue Cut-In (20 successes) -->
+<div class="taro-rush dilute-theme" id="taroDiluteRush">
+  <div class="taro-rush-band"></div>
+  <div class="taro-rush-text">💛 必殺薄め技！タローのおしっこばい！！</div>
+  <img class="taro-rush-img" src="taro_dilute.webp" alt="タローの薄め救済" />
+</div>
+
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -495,7 +502,8 @@
   <div class="cup-spec-bar">
     <span class="spec-chip" id="cupNameChip">☕ ふつうのマグ</span>
     <span class="spec-chip speed" id="cupSpeedChip">⚡ 1.0倍速</span>
-    <span class="spec-chip taro" id="taroGaugeChip">🐕 タロー 0/10</span>
+    <span class="spec-chip taro" id="taroGaugeChip">🐕 溢れ 0/10</span>
+    <span class="spec-chip dilute" id="diluteGaugeChip">💛 薄め 0/20</span>
   </div>
 
   <section class="cast-strip">
@@ -549,8 +557,9 @@
       毎回 <strong>器の大きさ</strong> が変わり、貯まる速さは <strong>最大5倍速</strong>！！<br />
       ・<strong>溢れたら</strong>：低速わぁわぁ再生 → まりこ昇天ばい…<br />
       ・<strong>少なすぎたら</strong>：まこと「濃すぎ…」→ 昇天ばい…<br />
-      ・<strong>10連続成功</strong>でタロー待機（高速わぁわぁ中に5回連打で救済！）<br />
-      ・<strong>15連続成功超え</strong>で幅が変わる<strong>変則カップ＆スピード急変</strong>突入ばい！
+      ・<strong>10連続成功</strong>でタロー溢れ待機（高速わぁわぁ中に5回連打で救済！）<br />
+      ・<strong>15連続成功超え</strong>で幅が変わる<strong>変則カップ＆スピード急変</strong>突入！<br />
+      ・<strong>20回成功</strong>でタロー薄め待機！濃すぎても<strong>おしっこで薄めて救済</strong>ばい！
     </p>
     <button class="big-btn" id="btnStart" style="width:100%;">▶ コーヒーば淹れるばい！</button>
     <div id="preloadStatus" style="margin-top:9px; font-size:12px; font-weight:900; color:#6b3d20;">
@@ -641,9 +650,10 @@
 (() => {
   "use strict";
 
-  const TARO_NEED = 10;    // 10 consecutive successes to put Taro on standby!
-  const QTE_NEED = 5;      // 5+ taps during 高速わぁわぁ to trigger Taro rescue!
-  const SHAPED_UNLOCK = 15; // After 15 consecutive successes (Cup 16+), variable-width vessels appear!
+  const TARO_NEED = 10;       // 10 consecutive successes -> Taro overflow rescue standby
+  const QTE_NEED = 5;         // 5+ taps during 高速わぁわぁ to trigger Taro overflow rescue
+  const SHAPED_UNLOCK = 15;   // After 15 consecutive successes (Cup 16+), variable-width vessels appear
+  const TARO_DILUTE_NEED = 20; // 20 successes -> Taro dilution rescue standby for "濃すぎ…"
 
   const safeStorage = {
     get(k, d = "0") { try { const v = localStorage.getItem(k); return v !== null ? v : d; } catch (_) { return d; } },
@@ -827,6 +837,17 @@
       [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((f, i) => {
         this.tone(f, 0.22, "triangle", 0.12, i * 0.07);
       });
+    },
+    taroDilute() {
+      // Comical bubbly trickle ascending into a sparkling comedic fanfare!
+      this.resume();
+      for (let i = 0; i < 12; i++) {
+        const f = 320 + i * 38 + (i % 2 ? 45 : -20);
+        this.tone(f, 0.09, "sine", 0.075, i * 0.085, f + 90);
+      }
+      [587.3, 739.9, 880.0, 1174.7].forEach((f, i) => {
+        this.tone(f, 0.26, "triangle", 0.11, 1.1 + i * 0.08);
+      });
     }
   };
 
@@ -840,7 +861,9 @@
   const elCupNameChip = document.getElementById("cupNameChip");
   const elCupSpeedChip = document.getElementById("cupSpeedChip");
   const elTaroChip = document.getElementById("taroGaugeChip");
+  const elDiluteChip = document.getElementById("diluteGaugeChip");
   const elTaroRush = document.getElementById("taroRush");
+  const elTaroDiluteRush = document.getElementById("taroDiluteRush");
   const elMarikoMsg = document.getElementById("marikoMsg");
   const elMakotoMsg = document.getElementById("makotoMsg");
   const elMarikoImg = document.getElementById("marikoStripImg");
@@ -874,10 +897,16 @@
   const elResScore = document.getElementById("resScore");
 
   const state = {
-    mode: "TITLE", // TITLE, READY, POURING, RESULT_OK, CUTSCENE_SLOW, CUTSCENE_FAST, CUTSCENE_KOISUGI, GAMEOVER
+    mode: "TITLE", // TITLE, READY, POURING, RESULT_OK, CUTSCENE_SLOW, CUTSCENE_FAST, CUTSCENE_KOISUGI, CUTSCENE_DILUTE, GAMEOVER
     cup: 1,
     streak: 0,
     specialReady: false,
+    diluteCount: 0,
+    diluteReady: false,
+    diluting: false,
+    diluteTargetLevel: 0,
+    dilutedCup: false,
+    diluteSparkles: [],
     qteTaps: 0,
     qteResolved: false,
     lastVesselIdx: -1,
@@ -995,11 +1024,18 @@
 
   function updateTaroUI() {
     if (state.specialReady) {
-      elTaroChip.textContent = "🐕 タロー待機中！";
+      elTaroChip.textContent = "🐕 溢れ救済OK！";
       elTaroChip.classList.add("ready");
     } else {
-      elTaroChip.textContent = `🐕 タロー ${Math.min(state.streak, TARO_NEED)}/${TARO_NEED}`;
+      elTaroChip.textContent = `🐕 溢れ ${Math.min(state.streak, TARO_NEED)}/${TARO_NEED}`;
       elTaroChip.classList.remove("ready");
+    }
+    if (state.diluteReady) {
+      elDiluteChip.textContent = "💛 薄め待機中！";
+      elDiluteChip.classList.add("ready");
+    } else {
+      elDiluteChip.textContent = `💛 薄め ${Math.min(state.diluteCount, TARO_DILUTE_NEED)}/${TARO_DILUTE_NEED}`;
+      elDiluteChip.classList.remove("ready");
     }
   }
 
@@ -1049,6 +1085,9 @@
     state.spilling = false;
     state.spillAmount = 0;
     state.drops = [];
+    state.diluting = false;
+    state.dilutedCup = false;
+    state.diluteSparkles = [];
 
     const v = pickVessel(num);
     state.vessel = v;
@@ -1139,6 +1178,10 @@
       return;
     }
     if (lv < state.zoneMin) {
+      if (state.diluteReady) {
+        triggerTaroDilute();
+        return;
+      }
       triggerKoisugi();
       return;
     }
@@ -1153,12 +1196,21 @@
     const pts = (isPerfect ? 300 : 150) + state.cup * 25 + speedBonus;
     state.score += pts;
 
-    let justCharged = false;
+    let justChargedOverflow = false;
     if (!state.specialReady) {
       state.streak = Math.min(TARO_NEED, state.streak + 1);
       if (state.streak >= TARO_NEED) {
         state.specialReady = true;
-        justCharged = true;
+        justChargedOverflow = true;
+      }
+    }
+
+    let justChargedDilute = false;
+    if (!state.diluteReady) {
+      state.diluteCount = Math.min(TARO_DILUTE_NEED, state.diluteCount + 1);
+      if (state.diluteCount >= TARO_DILUTE_NEED) {
+        state.diluteReady = true;
+        justChargedDilute = true;
       }
     }
 
@@ -1170,18 +1222,79 @@
     elScore.textContent = state.score.toLocaleString();
     AudioSys.good(isPerfect);
     showBanner(
-      justCharged ? `🐕 タロー待機OK！ +${pts}` : isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`,
-      justCharged ? "linear-gradient(180deg,#32d6b4,#16866e)" : isPerfect ? "linear-gradient(180deg,#ffbf00,#d48200)" : "linear-gradient(180deg,#35b99d,#1f7f6a)"
+      justChargedDilute ? `💛 タロー薄め待機OK！ +${pts}` :
+      justChargedOverflow ? `🐕 タロー溢れ待機OK！ +${pts}` :
+      isPerfect ? `神タイミング！ +${pts}` : `よか一杯！ +${pts}`,
+      justChargedDilute ? "linear-gradient(180deg,#ffd43b,#e08e00)" :
+      justChargedOverflow ? "linear-gradient(180deg,#32d6b4,#16866e)" :
+      isPerfect ? "linear-gradient(180deg,#ffbf00,#d48200)" : "linear-gradient(180deg,#35b99d,#1f7f6a)"
     );
-    elMarikoMsg.textContent = justCharged
-      ? `${TARO_NEED}連続成功！タロー待機ばい！`
-      : isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
-    elMakotoMsg.textContent = isPerfect ? "これぞ極上！おかわり頼むばい！" : "うんうん、ちょうどよか味やね〜";
+    elMarikoMsg.textContent =
+      justChargedDilute ? `${TARO_DILUTE_NEED}回成功！濃すぎてもタローがおしっこで薄めてくれるばい！` :
+      justChargedOverflow ? `${TARO_NEED}連続成功！溢れ救済タロー待機ばい！` :
+      isPerfect ? "うわぁ〜天才ばい！ばり綺麗♪" : "よかよ〜！美味しそうやね！";
+    elMakotoMsg.textContent =
+      justChargedDilute ? "なんねその怪しか救済スキルは…！？" :
+      isPerfect ? "これぞ極上！おかわり頼むばい！" : "うんうん、ちょうどよか味やね〜";
     state.mode = "RESULT_OK";
     elActionBtn.className = "big-btn next";
     elActionBtn.textContent = `▶ ${state.cup + 1}杯目いくばい！`;
     elHint.textContent = "つぎは器のサイズとスピードが変わるばい！";
     updateTaroUI();
+  }
+
+  function triggerTaroDilute() {
+    clearCutsceneTimer();
+    state.mode = "CUTSCENE_DILUTE";
+    state.diluteReady = false;
+    state.diluteCount = 0;
+    updateTaroUI();
+
+    elMakotoImg.src = "makoto_koisugi.webp";
+    elMakotoMsg.textContent = "うっ…濃すぎ…！！";
+    elMarikoMsg.textContent = "あーっ！タロー！！おしっこで薄めんね！！";
+
+    state.cutsceneTimer = setTimeout(() => {
+      // Launch hilarious Taro dilution gag cut-in + golden stream!
+      AudioSys.taroDilute();
+      elTaroDiluteRush.classList.remove("show");
+      void elTaroDiluteRush.offsetWidth;
+      elTaroDiluteRush.classList.add("show");
+
+      state.diluting = true;
+      state.dilutedCup = true;
+      state.diluteTargetLevel = (state.perfMin + state.perfMax) / 2;
+
+      state.cutsceneTimer = setTimeout(() => {
+        state.diluting = false;
+        state.level = state.diluteTargetLevel;
+
+        // Also count toward overflow rescue streak!
+        if (!state.specialReady) {
+          state.streak = Math.min(TARO_NEED, state.streak + 1);
+          if (state.streak >= TARO_NEED) state.specialReady = true;
+        }
+
+        const pts = 600 + state.cup * 50;
+        state.score += pts;
+        if (state.score > state.best) {
+          state.best = state.score;
+          safeStorage.set("mariko_coffee_best", state.best);
+          elBest.textContent = state.best.toLocaleString();
+        }
+        elScore.textContent = state.score.toLocaleString();
+
+        elMakotoImg.src = "makoto_normal.webp";
+        elMakotoMsg.textContent = "…ん！？絶妙に薄まってばりうまかばい！！";
+        elMarikoMsg.textContent = "タロー、ナイス薄めばい！まことには内緒ね♪";
+        showBanner(`💛 タロー神薄め！ +${pts}`, "linear-gradient(180deg,#ffca3a,#d97706)");
+        state.mode = "RESULT_OK";
+        elActionBtn.className = "big-btn next";
+        elActionBtn.textContent = `▶ ${state.cup + 1}杯目いくばい！`;
+        elHint.textContent = `あと${TARO_DILUTE_NEED}回成功でまたタロー薄めが使えるばい！`;
+        updateTaroUI();
+      }, 1700);
+    }, 380);
   }
 
   function clearCutsceneTimer() {
@@ -1299,6 +1412,10 @@
 
     state.specialReady = false;
     state.streak = 0;
+    if (!state.diluteReady) {
+      state.diluteCount = Math.min(TARO_DILUTE_NEED, state.diluteCount + 1);
+      if (state.diluteCount >= TARO_DILUTE_NEED) state.diluteReady = true;
+    }
 
     // Heroic Taro rush cut-in + fanfare!
     AudioSys.taroFanfare();
@@ -1441,6 +1558,8 @@
     state.score = 0;
     state.streak = 0;
     state.specialReady = false;
+    state.diluteCount = 0;
+    state.diluteReady = false;
     setupCup(1);
   });
 
@@ -1465,6 +1584,8 @@
     state.score = 0;
     state.streak = 0;
     state.specialReady = false;
+    state.diluteCount = 0;
+    state.diluteReady = false;
     setupCup(1);
   });
 
@@ -1602,17 +1723,24 @@
     if (clampedLv > 0.002) {
       const liveMult = currentSpeedMultiplier(clampedLv);
       const cofGrad = ctx.createLinearGradient(0, ly, 0, my + mh);
-      cofGrad.addColorStop(0, "#703a16");
-      cofGrad.addColorStop(0.18, "#4a2209");
-      cofGrad.addColorStop(1, "#1e0b02");
+      if (state.dilutedCup) {
+        // Lighter golden-amber diluted blend!
+        cofGrad.addColorStop(0, "#b87928");
+        cofGrad.addColorStop(0.22, "#7c4616");
+        cofGrad.addColorStop(1, "#3b1c08");
+      } else {
+        cofGrad.addColorStop(0, "#703a16");
+        cofGrad.addColorStop(0.18, "#4a2209");
+        cofGrad.addColorStop(1, "#1e0b02");
+      }
       ctx.fillStyle = cofGrad;
       ctx.fillRect(maxX, ly, maxW, liquidH + 4);
 
-      ctx.fillStyle = "#c98e4d";
+      ctx.fillStyle = state.dilutedCup ? "#f6cf65" : "#c98e4d";
       ctx.beginPath();
       ctx.moveTo(maxX, ly + 8);
       for (let x = 0; x <= maxW; x += 10) {
-        const wave = Math.sin(x * 0.07 + state.time * (state.mode === "POURING" ? 11 + liveMult * 2.2 : 3.5)) * (state.mode === "POURING" ? 4.2 : 1.3);
+        const wave = Math.sin(x * 0.07 + state.time * (state.mode === "POURING" || state.diluting ? 11 + liveMult * 2.2 : 3.5)) * (state.mode === "POURING" || state.diluting ? 4.2 : 1.3);
         ctx.lineTo(maxX + x, ly + wave);
       }
       ctx.lineTo(maxX + maxW, ly + 12);
@@ -1680,6 +1808,23 @@
       const targetY = Math.min(my + mh, my + mh - clampedLv * mh + 6);
       ctx.fillStyle = streamGrad;
       ctx.fillRect(cx - sw / 2, 74, sw, Math.max(0, targetY - 74));
+    }
+
+    // Golden sparkling dilution arc from the side during Taro dilution rescue!
+    if (state.diluting) {
+      const targetY = Math.min(my + mh, my + mh - clampedLv * mh + 6);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(W - 20, Math.max(90, my - 35));
+      ctx.quadraticCurveTo(cx + 68, Math.max(55, my - 72), cx + 6, targetY);
+      ctx.strokeStyle = "rgba(255, 224, 72, 0.94)";
+      ctx.lineWidth = 9 + Math.sin(state.time * 28) * 1.8;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 230, 0.85)";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Overflow spilling rivulets starting from actual rim edges
@@ -1751,6 +1896,17 @@
       ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Golden dilution sparkles
+    for (const sp of state.diluteSparkles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   function tick(ts) {
@@ -1772,6 +1928,24 @@
       if (state.level >= 1.0) {
         state.level = 1.04;
         triggerOverflow();
+      }
+    }
+    if (state.diluting) {
+      // Smoothly fill up to exact target level while spawning golden sparkles
+      const diff = state.diluteTargetLevel - state.level;
+      state.level += Math.max(0.28 * dt, diff * 3.4 * dt);
+      if (state.level > state.diluteTargetLevel) state.level = state.diluteTargetLevel;
+      if (Math.random() < 0.75) {
+        const ly = 452 - Math.min(1, state.level) * v.h;
+        state.diluteSparkles.push({
+          x: 216 + (Math.random() - 0.5) * 34,
+          y: ly,
+          vx: (Math.random() - 0.5) * 130,
+          vy: -60 - Math.random() * 110,
+          r: 3 + Math.random() * 4.5,
+          life: 0.75,
+          color: Math.random() < 0.5 ? "#ffe24a" : "#fffbe0"
+        });
       }
     }
     if (state.spilling) state.spillAmount += dt;
@@ -1799,6 +1973,12 @@
       const d = state.drops[i];
       d.life -= dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 580 * dt;
       if (d.life <= 0) state.drops.splice(i, 1);
+    }
+
+    for (let i = state.diluteSparkles.length - 1; i >= 0; i--) {
+      const sp = state.diluteSparkles[i];
+      sp.life -= dt * 1.3; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 320 * dt;
+      if (sp.life <= 0) state.diluteSparkles.splice(i, 1);
     }
 
     render();
